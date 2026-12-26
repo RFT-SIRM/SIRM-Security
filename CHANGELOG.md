@@ -2,7 +2,7 @@
 
 All notable changes to SIRM-Security are recorded here.
 
-## [0.1.0rc2](https://github.com/RFT-SIRM/SIRM-Security/releases/tag/v0.1.0-rc.2) — Streaming release candidate
+## 0.1.0rc2 — Streaming release candidate ([GitHub Release](https://github.com/RFT-SIRM/SIRM-Security/releases/tag/v0.1.0-rc.2))
 
 Published 2026-12-26 · [Zenodo version DOI](https://doi.org/10.5281/zenodo.25647327) · [Concept DOI](https://doi.org/10.5281/zenodo.25647326).
 
