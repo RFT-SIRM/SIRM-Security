@@ -1,13 +1,13 @@
-# SIRM-Security
+<h1 align="center">SIRM-Security</h1>
 
-POST-QUANTUM KEY ESTABLISHMENT / DIGITAL SIGNATURES / EVIDENCE PROTECTION
+<p align="center"><strong>POST-QUANTUM KEY ESTABLISHMENT / DIGITAL SIGNATURES / EVIDENCE PROTECTION</strong></p>
 
 **Release candidate:** 0.1.0rc2  
 **Cryptographic profile:** NIST security category 5 parameter sets
 
-<a href="docs/THREAT_MODEL.md"><img src="docs/badges/pqc.svg" alt="Post-quantum security layer" width="166" height="31"></a> <a href="https://doi.org/10.6028/NIST.FIPS.203"><img src="docs/badges/ml-kem-1024.svg" alt="ML-KEM-1024 category five" width="166" height="31"></a> <a href="https://doi.org/10.6028/NIST.FIPS.204"><img src="docs/badges/ml-dsa-87.svg" alt="ML-DSA-87 category five" width="166" height="31"></a> <a href="docs/MATHEMATICAL_FOUNDATIONS.md"><img src="docs/badges/hkdf-sha256.svg" alt="HKDF SHA-256" width="166" height="31"></a> <a href="docs/PROTOCOL_SPEC.md"><img src="docs/badges/aes-256-gcm.svg" alt="AES-256-GCM" width="166" height="31"></a>
+<p align="center"><a href="docs/THREAT_MODEL.md"><img src="docs/badges/pqc.svg" alt="Post-quantum security layer" width="154" height="31"></a>&#8202;<a href="https://doi.org/10.6028/NIST.FIPS.203"><img src="docs/badges/ml-kem-1024.svg" alt="ML-KEM-1024 category five" width="154" height="31"></a>&#8202;<a href="https://doi.org/10.6028/NIST.FIPS.204"><img src="docs/badges/ml-dsa-87.svg" alt="ML-DSA-87 category five" width="154" height="31"></a>&#8202;<a href="docs/MATHEMATICAL_FOUNDATIONS.md"><img src="docs/badges/hkdf-sha256.svg" alt="HKDF SHA-256" width="154" height="31"></a>&#8202;<a href="docs/PROTOCOL_SPEC.md"><img src="docs/badges/aes-256-gcm.svg" alt="AES-256-GCM" width="154" height="31"></a></p>
 
-<a href="docs/USER_GUIDE.md"><img src="docs/badges/signed-envelope.svg" alt="Signed and sealed message" width="166" height="31"></a> <a href="docs/PROTOCOL_SPEC.md#6-sirm-core-audit-row"><img src="docs/badges/audit-signing.svg" alt="SIRM-Core audit signing" width="166" height="31"></a> <a href="docs/PROTOCOL_SPEC.md#7-arithion-proof-objects"><img src="docs/badges/arithion-signing.svg" alt="ARITHION proof signing" width="166" height="31"></a> <a href="https://github.com/RFT-SIRM/SIRM-Security/actions"><img src="docs/badges/ci-codeql.svg" alt="CI and CodeQL" width="166" height="31"></a> <a href="LICENSE"><img src="docs/badges/license.svg" alt="BUSL-1.1 source available" width="166" height="31"></a>
+<p align="center"><a href="docs/USER_GUIDE.md"><img src="docs/badges/signed-envelope.svg" alt="Signed and sealed message" width="154" height="31"></a>&#8202;<a href="docs/PROTOCOL_SPEC.md#6-sirm-core-audit-row"><img src="docs/badges/audit-signing.svg" alt="SIRM-Core audit signing" width="154" height="31"></a>&#8202;<a href="docs/PROTOCOL_SPEC.md#7-arithion-proof-objects"><img src="docs/badges/arithion-signing.svg" alt="ARITHION proof signing" width="154" height="31"></a>&#8202;<a href="https://github.com/RFT-SIRM/SIRM-Security/actions"><img src="docs/badges/ci-codeql.svg" alt="CI and CodeQL" width="154" height="31"></a>&#8202;<a href="LICENSE"><img src="docs/badges/license.svg" alt="BUSL-1.1 source available" width="154" height="31"></a></p>
 
 SIRM-Security is the cryptographic protection layer for the RFT-SIRM software and mathematical-evidence ecosystem. It combines standardized post-quantum primitives with strict, versioned application envelopes and byte-preserving signatures for audit records and mathematical proof artifacts.
 
