@@ -61,6 +61,7 @@ The following are not provided by this release candidate:
 - multi-tenant isolation, transport ingress, API gateway, TLS termination or rate limiting;
 - encrypted storage at rest or operating-system hardening;
 - protection against memory disclosure or a compromised endpoint;
+- secure erasure of temporary plaintext after uncatchable process termination or storage failure;
 - formal verification of the Python implementation or its refinement to a Lean model;
 - FIPS 140-3 validation, CAVP certificate or independent third-party cryptographic evaluation.
 

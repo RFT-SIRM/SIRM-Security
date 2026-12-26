@@ -11,7 +11,7 @@
 
 The repository CI and CodeQL workflows are release-process gates, but GitHub branch protection does not currently enforce them. The CI matrix tests CPython 3.11 through 3.15 on Linux, and Python 3.13 on macOS and Windows. Quality checks include Ruff over the source, tests, benchmarks and fuzz harness; source/wheel build; testing the installed wheel; strict pip-audit of declared runtime dependencies; Hypothesis-based stream properties; and a separate Python 3.13 job that pins the minimum declared cryptography backend (50.0.2), runs pip-check/audit, and executes the complete test suite. The signed-message tests cover successful decrypt-and-verify, sender-key substitution and associated-data substitution. The audit adapter tests use the SIRM-Core v1 ledger row structure.
 
-The result links and commit SHA for each final candidate must be recorded only after that exact commit completes every required workflow successfully.
+The result links and commit SHA for each final candidate must be recorded only after that exact commit completes every required workflow successfully. The quality job also retains the tested wheel, source distribution and `SHA256SUMS` as a commit-specific Actions artifact for 30 days. Use the artifact from the exact final candidate commit when attaching release assets. This is a CI artifact with checksums, not a signed provenance attestation.
 
 ## Additional stream-container gates
 
