@@ -2,7 +2,9 @@
 
 All notable changes to SIRM-Security are recorded here.
 
-## 0.1.0rc2 — Streaming release candidate
+## [0.1.0rc2](https://github.com/RFT-SIRM/SIRM-Security/releases/tag/v0.1.0-rc.2) — Streaming release candidate
+
+Published 2026-12-26 · [Zenodo version DOI](https://doi.org/10.5281/zenodo.25647327) · [Concept DOI](https://doi.org/10.5281/zenodo.25647326).
 
 - Add SIRM Stream Container v1 for bounded-memory encryption and sender-authenticated archival of large ordered byte streams.
 - Add a signed initialization header, ML-KEM-1024/HKDF-SHA-256 key derivation, per-record AES-256-GCM protection, strict sequence validation and a signed final manifest.

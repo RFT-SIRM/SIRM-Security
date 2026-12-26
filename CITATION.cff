@@ -8,6 +8,14 @@ authors:
     orcid: "https://orcid.org/0009-0007-8052-390X"
 version: "0.1.0rc2"
 date-released: "2026-12-26"
+doi: "10.5281/zenodo.25647327"
+identifiers:
+  - description: "Concept DOI for all versions of SIRM-Security."
+    type: doi
+    value: "10.5281/zenodo.25647326"
+  - description: "GitHub release tag for version 0.1.0rc2."
+    type: url
+    value: "https://github.com/RFT-SIRM/SIRM-Security/releases/tag/v0.1.0-rc.2"
 repository-code: "https://github.com/RFT-SIRM/SIRM-Security"
 license: "BUSL-1.1"
 keywords:

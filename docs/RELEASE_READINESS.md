@@ -1,6 +1,20 @@
 # Release Readiness
 
 ## Candidate
+## Published release record
+
+- Git tag: [`v0.1.0-rc.2`](https://github.com/RFT-SIRM/SIRM-Security/releases/tag/v0.1.0-rc.2)
+- Tagged source commit: `a70dc970ffe1c67c1b3bc1612776ca4fbda50ee4`
+- Zenodo version record: [record 25647327](https://zenodo.org/records/25647327)
+- Version DOI: [10.5281/zenodo.25647327](https://doi.org/10.5281/zenodo.25647327)
+- Concept DOI: [10.5281/zenodo.25647326](https://doi.org/10.5281/zenodo.25647326)
+- Publication date: 2026-12-26
+- Zenodo creator metadata matches this repository: Zaprudnov, Evgeny; ORCID 0009-0007-8052-390X; affiliation RFT-SIRM.
+- Zenodo license metadata matches `LICENSE`: BUSL-1.1.
+- Zenodo stores the GitHub-tag source archive `RFT-SIRM/SIRM-Security-v0.1.0-rc.2.zip` (93,068 bytes).
+- The release-specific CI artifact contains the wheel, source distribution and `SHA256SUMS`: [Actions artifact 17892676193](https://github.com/RFT-SIRM/SIRM-Security/actions/runs/51897770428/artifacts/17892676193). It is retained by Actions until 2027-01-25 and is not attached to the GitHub Release.
+- GitHub Release currently reports `prerelease: false` and has no uploaded assets. The GitHub release flag therefore still needs to be switched to pre-release to match the `0.1.0rc2` status. The Zenodo record itself is published and correctly identifies the version as `0.1.0rc2`.
+
 
 - Package version: `0.1.0rc2`
 - License: BUSL-1.1, Additional Use Grant: None
@@ -15,7 +29,7 @@ The result links and commit SHA for each final candidate must be recorded only a
 
 ## Additional stream-container gates
 
-The 0.1.0rc2 candidate adds an ordered archival stream container with a signed session header, record-level AEAD, signed final manifest, bounded-memory stream API and atomic file helpers. The file helpers do not publish plaintext until the full stream verifies and preserve existing destinations unless replacement is explicit. Their behavior is tested on the Linux, macOS and Windows CI runners. The ordinary CI suite also verifies a 64-MiB file round trip with incremental digest checking, random truncation points and arbitrary short headers. A dedicated Atheris/libFuzzer workflow runs on relevant parser changes, weekly and manually. The initial completed fuzz run is recorded at [run 51892600177](https://github.com/RFT-SIRM/SIRM-Security/actions/runs/51892600177), on commit `9e0b8661b9ebc0e8a466e8f23eb61bff1af6c90a`: it completed 1,159,862 executions in 241 seconds without an unexpected exception, and the corpus artifact was retained. The stream parser, fuzz target and workflow have not changed since that tested commit in the current main history. This is a clean bounded run, not proof of parser safety or a substitute for continued fuzzing. The 64-MiB test is not a substitute for a full 32-GiB soak.
+The 0.1.0rc2 candidate adds an ordered archival stream container with a signed session header, record-level AEAD, signed final manifest, bounded-memory stream API and atomic file helpers. The file helpers do not publish plaintext until the full stream verifies and preserve existing destinations unless replacement is explicit. Their behavior is tested on the Linux, macOS and Windows CI runners. The ordinary CI suite also verifies a 64-MiB file round trip with incremental digest checking, random truncation points and arbitrary short headers. A dedicated Atheris/libFuzzer workflow runs on relevant parser changes, weekly and manually. The most recent completed fuzz run is recorded at [run 51896607055](https://github.com/RFT-SIRM/SIRM-Security/actions/runs/51896607055), on commit `3dbe7704fd8bd912f02e74e8a4a9204d5aee4017`: it completed 578,615 executions in 241 seconds, with the corpus artifact retained. The stream parser, fuzz target and workflow have not changed since that tested commit in the current main history. This is a clean bounded run, not proof of parser safety or a substitute for continued fuzzing. The 64-MiB test is not a substitute for a full 32-GiB soak.
 
 Before production use of the stream container, require an independent review of the KEM/HKDF context, the deterministic 96-bit GCM IV construction, invocation and data-volume bounds, AEAD associated data, signature binding, framing and parser state machine; continued fuzzing and property-based testing; an independent second implementation and cross-implementation test vectors; full 32-GiB boundary/soak and resource-exhaustion tests; and measured performance on documented hardware. The 64-MiB CI round trip is an interoperability and file-path smoke test, not a maximum-size soak. The new Atheris workflow is configured for a four-minute run on relevant parser changes, weekly and manually; its completed run evidence must be recorded before a stable release. The benchmark script and automated GitHub Actions matrix provide reproducible, runner-specific measurements and are not a throughput certification. Before selecting a production chunk size, repeat the comparison on the deployment hardware, storage and cryptographic backend.
 
