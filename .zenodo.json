@@ -1,7 +1,7 @@
 {
   "title": "SIRM-Security: Post-Quantum Key Establishment, Digital Signatures and Evidence Protection",
   "upload_type": "software",
-  "description": "Release candidate for the RFT-SIRM cryptographic protection layer. Uses NIST FIPS 203 ML-KEM-1024 and FIPS 204 ML-DSA-87 parameter sets with HKDF-SHA-256 and AES-256-GCM. Includes signed-and-sealed messages, SIRM-Core audit-row signing, and byte-preserving ARITHION proof-object v2 signatures. This software does not claim unconditional or unbreakable security, a complete secure-channel protocol, independent cryptographic certification, or FIPS 140-3 validation. License: BUSL-1.1; Additional Use Grant: None. Production use requires a separate commercial license or written grant.",
+  "description": "Release candidate for the RFT-SIRM cryptographic protection layer. Uses NIST FIPS 203 ML-KEM-1024 and FIPS 204 ML-DSA-87 parameter sets with HKDF-SHA-256 and AES-256-GCM. Includes signed-and-sealed messages, SIRM-Core audit-row signing, byte-preserving ARITHION proof-object v2 signatures, and a bounded-memory signed stream container for large ordered archives. The stream container is not a live-media transport and has not received an independent cryptographic audit. This software does not claim unconditional or unbreakable security, a complete secure-channel protocol, independent cryptographic certification, or FIPS 140-3 validation. License: BUSL-1.1; Additional Use Grant: None. Production use requires a separate commercial license or written grant.",
   "creators": [
     {
       "name": "Zaprudnov, Evgeny",
@@ -9,7 +9,7 @@
       "orcid": "0009-0007-8052-390X"
     }
   ],
-  "version": "0.1.0rc1",
+  "version": "0.1.0rc2",
   "license": "BUSL-1.1",
   "keywords": [
     "post-quantum cryptography",
@@ -17,6 +17,7 @@
     "ML-DSA-87",
     "digital signatures",
     "evidence integrity",
+    "stream encryption",
     "RFT-SIRM"
   ],
   "related_identifiers": [

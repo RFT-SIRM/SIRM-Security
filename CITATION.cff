@@ -6,7 +6,7 @@ authors:
   - family-names: Zaprudnov
     given-names: Evgeny
     orcid: "https://orcid.org/0009-0007-8052-390X"
-version: "0.1.0rc1"
+version: "0.1.0rc2"
 date-released: "2026-12-26"
 repository-code: "https://github.com/RFT-SIRM/SIRM-Security"
 license: "BUSL-1.1"

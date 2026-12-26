@@ -43,3 +43,11 @@ Retain public signing keys long enough to verify historical signatures, while pr
 ## Application state
 
 The package does not maintain a replay cache, nonce registry, message sequence state or sender identity database. The application must use unique record identifiers in associated data and reject repeated messages according to its own durable state policy.
+
+## Stream-container key usage
+
+Each SIRM Stream Container uses a fresh ML-KEM encapsulation, fresh HKDF salt, random stream identifier and nonce prefix, and one derived AES-256-GCM key scoped to that container. The record sequence and nonce construction are specified in STREAM_CONTAINER_SPEC.md. Do not copy a derived key or nonce state between containers, directions or processes.
+
+The stream writer requires an ML-DSA-87 signing key. The receiver must pin the corresponding verification key independently and check it before trusting the archive. A fingerprint is not an identity or authorization decision.
+
+The current container is capped at 32 GiB per derived key and does not provide forward secrecy. Compromise of the recipient's long-lived ML-KEM private key can expose previously recorded containers addressed to it. Applications must maintain stream-ID replay state and follow their key-registry policy. Containers larger than the limit must be split into separately encapsulated units and bound by a separately authenticated catalog.

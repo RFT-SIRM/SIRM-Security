@@ -140,7 +140,26 @@ The adapter does not walk the entire SQLite ledger or verify all previous-hash l
 
 The ARITHION adapter signs the exact supplied proof-object v2 bytes without parsing or reserializing them. Signature verification confirms those bytes were signed by the private key corresponding to the supplied public key. It does not execute the ARITHION v0.2 proof kernel, check the independent Fraction verifier, or establish any assumptions. Those checks remain mandatory and separate.
 
-## 8. Trusted-computing-base boundary
+## 8. SIRM Stream Container v1
+
+The stream container uses one fresh ML-KEM encapsulation per independently encrypted object. Let K be the 32-byte ML-KEM shared secret, salt a fresh 32-byte salt, R the recipient public-key identifier, S the 16-byte stream identifier, and C the ML-KEM ciphertext. The data key is:
+
+    K_s = HKDF-SHA256(K, salt, info_s, 32)
+
+where info_s is the fixed stream domain label concatenated with R, S and SHA-256(C). This prevents the derived key from being silently reused for a different recipient, stream identifier or KEM ciphertext context.
+
+The fixed header contains a fresh 4-byte nonce prefix P. For record sequence number i, the AES-GCM nonce is:
+
+    N_i = P || I2OSP(i, 8)
+
+The writer uses monotonically increasing sequence numbers. Data records use indices 0 through n-1; the authenticated final record uses index n. No index is repeated under the same derived key. The complete signed header is hashed, and each record authenticates that digest together with its record type, sequence number and plaintext length as associated data.
+
+A ML-DSA-87 signature over the fixed header authenticates the sender and session parameters before payload processing. The final encrypted record contains the chunk count, total byte count, whole-stream SHA-256 digest and an ML-DSA-87 signature over a canonical manifest. The receiver returns a summary only after validating every record, the final counters, the digest, the final signature and end-of-file.
+
+The implementation limits each container to 32 GiB, a chunk size of 4 KiB through 1 MiB, and at most 2^23 records. Larger objects are divided into independently encapsulated containers. These are implementation bounds designed to constrain per-key AES-GCM use; they are not a standalone theorem about system security.
+
+The container is ordered and archival. It rejects gaps, duplicates, reordering, truncation and trailing bytes. Its single KEM-derived key is bound to the recipient's ML-KEM key and does not provide forward secrecy. Sender and recipient public-key identity, replay state, secure storage and key revocation remain external responsibilities. It is not a live video transport, SFrame, SRTP, MLS, TLS or a formal proof of the implementation.
+## 9. Trusted-computing-base boundary
 
 The standardized algorithms are supplied by the `cryptography` backend. The application-level envelope, JSON parser, key selection, identity binding, key storage, runtime, and operating system remain part of the effective trusted computing base.
 

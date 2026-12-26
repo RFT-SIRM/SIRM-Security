@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sirm-security"
-version = "0.1.0rc1"
-description = "Category-five post-quantum key establishment and digital signatures for RFT-SIRM"
+version = "0.1.0rc2"
+description = "Post-quantum key establishment, digital signatures, and signed bounded-memory streams for RFT-SIRM"
 readme = "README.md"
 license = "BUSL-1.1"
 license-files = ["LICENSE"]

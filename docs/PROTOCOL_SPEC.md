@@ -80,7 +80,12 @@ If the request body was not stored, its request digest remains part of the signe
 
 The adapter signs the exact bytes passed by the caller under context `arithion-proof-object-v2`. It does not parse or normalize the proof object. The caller must separately check the bytes with the ARITHION v0.2 named kernel and independent verifier; the signature does not strengthen proof semantics.
 
-## 8. Application requirements
+## 8. SIRM Stream Container v1
+
+The SIRM Stream Container is a separate binary format for large ordered streams. It uses a fresh ML-KEM-1024 encapsulation per container, HKDF-SHA-256, AES-256-GCM records, a signed initialization header and a signed terminal manifest. It is not the JSON envelope format in sections 3–5 and does not extend its 8-MiB signed-payload limit.
+
+The complete binary layout, authenticated record fields, sequencing rules, 32-GiB per-key limit, failure semantics and security limitations are specified in [STREAM_CONTAINER_SPEC.md](STREAM_CONTAINER_SPEC.md). Real-time media must use a standardized SFrame/SRTP profile and separately reviewed key management; this ordered container must not be used as a packet protocol.
+## 9. Application requirements
 
 - Authenticate and pin sender public keys out of band or through a separately specified trusted key-distribution system.
 - Use unique application record identifiers in associated data.

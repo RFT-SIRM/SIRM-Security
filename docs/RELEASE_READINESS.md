@@ -2,7 +2,7 @@
 
 ## Candidate
 
-- Package version: `0.1.0rc1`
+- Package version: `0.1.0rc2`
 - License: BUSL-1.1, Additional Use Grant: None
 - Algorithms: ML-KEM-1024 and ML-DSA-87
 - Documentation: README, mathematical foundations, protocol, user guide, threat model and key-management policy
@@ -13,6 +13,13 @@ The repository CI and CodeQL workflows are required release gates. The CI matrix
 
 The result links and commit SHA for each final candidate must be recorded only after that exact commit completes every required workflow successfully.
 
+## Additional stream-container gates
+
+The 0.1.0rc2 candidate adds an ordered archival stream container with a signed session header, record-level AEAD, signed final manifest and bounded-memory file API. Its tests are part of the repository CI candidate suite; CI success is necessary but not sufficient for release.
+
+Before production use of the stream container, require an independent review of the KEM/HKDF context, nonce construction, AEAD associated data, signature binding, framing and parser state machine; fuzzing and property-based testing; an independent second implementation and cross-implementation test vectors; large-object soak and resource-exhaustion tests; and measured performance on documented hardware.
+
+A production real-time media profile remains a separate project gate. It requires selected SFrame/SRTP/WebRTC profiles, a reviewed key-management integration, two-implementation interoperability, packet-loss/reordering/MTU/congestion testing and group-key lifecycle validation if MLS is used. The stream container is not a live-media transport.
 ## Blockers before production use
 
 1. Independent cryptographic design and implementation review by qualified reviewers.

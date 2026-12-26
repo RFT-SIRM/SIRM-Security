@@ -2,7 +2,7 @@
 
 POST-QUANTUM KEY ESTABLISHMENT / DIGITAL SIGNATURES / EVIDENCE PROTECTION
 
-**Release candidate:** 0.1.0rc1  
+**Release candidate:** 0.1.0rc2  
 **Cryptographic profile:** NIST security category 5 parameter sets
 
 <a href="docs/THREAT_MODEL.md"><img src="docs/badges/pqc.svg" alt="Post-quantum security layer" width="151" height="31"></a> <a href="https://doi.org/10.6028/NIST.FIPS.203"><img src="docs/badges/ml-kem-1024.svg" alt="ML-KEM-1024 category five" width="151" height="31"></a> <a href="https://doi.org/10.6028/NIST.FIPS.204"><img src="docs/badges/ml-dsa-87.svg" alt="ML-DSA-87 category five" width="151" height="31"></a> <a href="docs/MATHEMATICAL_FOUNDATIONS.md"><img src="docs/badges/hkdf-sha256.svg" alt="HKDF SHA-256" width="151" height="31"></a> <a href="docs/PROTOCOL_SPEC.md"><img src="docs/badges/aes-256-gcm.svg" alt="AES-256-GCM" width="151" height="31"></a>
@@ -34,6 +34,7 @@ The category-five designation refers to the NIST parameter-set security category
 - **Signed-and-sealed messages:** the sender signature binds the payload to the recipient key identifier and application associated data; the recipient decrypts and verifies before the API releases the payload.
 - **SIRM-Core audit signing:** validates the actual SIRM-Core ledger row schema, response digest and row hash before signing the complete row.
 - **ARITHION proof-object signing:** signs the original proof-object v2 bytes without parsing or reserializing them. Proof validity remains the responsibility of ARITHION's named proof kernel and independent verifier.
+- **Signed streaming containers:** bounded-memory encryption of large ordered streams, with a signed session header, per-record AES-256-GCM authentication and a signed final manifest. This is an archival container, not a live-media transport.
 
 A public-key fingerprint is a lookup identifier, not proof of a real-world identity. The application must obtain and authenticate the sender's public key through a separate trust mechanism.
 
@@ -42,7 +43,7 @@ A public-key fingerprint is a lookup identifier, not proof of a real-world ident
 Python 3.11 or later is required.
 
 ```bash
-python -m pip install "sirm-security==0.1.0rc1"
+python -m pip install "sirm-security==0.1.0rc2"
 ```
 
 The package depends on `cryptography` 50.0.2 through 51.x. ML-KEM and ML-DSA API availability depends on the active cryptographic backend. The `cryptography` project documents support with OpenSSL 3.5 or later and with AWS-LC/BoringSSL backends. SIRM-Security wraps unsupported-backend failures as `KEMError` or `SignatureError`; it does not substitute a weaker algorithm. Installing the Python package alone does not certify the backend or its deployment.
@@ -94,7 +95,33 @@ See the [user guide](docs/USER_GUIDE.md) for key handling and the audit/proof ad
 - [Threat model](docs/THREAT_MODEL.md) — covered attacks, assumptions and excluded guarantees.
 - [Key management](docs/KEY_MANAGEMENT.md) — keys, seeds, rotation and operational requirements.
 - [Release readiness](docs/RELEASE_READINESS.md) — tested properties and remaining production gates.
+- [Stream Container v1](docs/STREAM_CONTAINER_SPEC.md) — binary format, signatures, record sequencing and security limits.
+- [Streaming architecture](docs/STREAMING_ARCHITECTURE.md) — separation of archival streams and real-time media.
+- [Real-time media profile](docs/REALTIME_MEDIA.md) — SFrame, SRTP, TLS and MLS integration boundaries.
+- [Stream benchmarking](docs/STREAM_BENCHMARKING.md) — reproducible performance test plan.
 
+## Large-file streaming
+
+SIRM-Security includes an ordered stream-container API for large files and archival byte streams. It uses a fresh ML-KEM-1024 encapsulation per container, HKDF-SHA-256, AES-256-GCM records, an ML-DSA-87 signed header and a signed final manifest. The implementation buffers one chunk at a time rather than loading the complete object into memory.
+
+Example:
+
+    from sirm_security import decrypt_stream, encrypt_stream
+
+    with open('camera.mp4', 'rb') as source, open('camera.sirm', 'wb') as target:
+        encrypt_stream(source, target, recipient_kem_public_key, sender_signing_key,
+                       associated_data=b'asset=camera-17;tenant=research')
+
+    with open('camera.sirm', 'rb') as source, open('camera.mp4.partial', 'wb') as target:
+        summary = decrypt_stream(source, target, recipient_kem_private_key, trusted_sender_verification_key,
+                                 associated_data=b'asset=camera-17;tenant=research')
+    # Publish the temporary output only after decrypt_stream returns successfully.
+
+The current container limit is 32 GiB per independently encapsulated stream. Decryption writes individually authenticated chunks before it can verify the mandatory final manifest; therefore the output must remain quarantined until the function returns successfully. This profile does not provide forward secrecy, replay storage, key management, media packet loss recovery, jitter buffering, or real-time congestion control.
+
+For live media, the intended integration is SFrame (RFC 9605) and/or SRTP (RFC 7714), with a separately reviewed key-management layer. For group key evolution, use a conforming MLS implementation (RFC 9420). SIRM-Security does not yet implement WebRTC, SFrame, SRTP or MLS.
+
+See [Stream Container v1](docs/STREAM_CONTAINER_SPEC.md), [Streaming architecture](docs/STREAMING_ARCHITECTURE.md), [Real-time media profile](docs/REALTIME_MEDIA.md), and [Benchmarking plan](docs/STREAM_BENCHMARKING.md).
 ## Security boundaries
 
 SIRM-Security is a cryptographic library and application-envelope implementation. It is **not** a complete secure-channel protocol, TLS replacement, identity provider, certificate authority, HSM, key-management service, VPN or network gateway.
@@ -104,6 +131,7 @@ The current release candidate does not provide:
 - hardware-backed custody, secure enclaves, key recovery, revocation or managed rotation;
 - sender identity discovery, authorization, tenant isolation or peer authentication;
 - built-in replay detection or forward secrecy for a long-lived recipient decapsulation key;
+- live WebRTC/SFrame/SRTP transport, MLS group management, media retransmission or congestion control;
 - protection after compromise of the endpoint holding a private key;
 - constant-time or side-channel certification of the full Python application;
 - FIPS 140-3 module validation or an independent cryptographic audit.

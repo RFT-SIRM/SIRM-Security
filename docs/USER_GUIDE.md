@@ -5,7 +5,7 @@
 Install the package on Python 3.11 or newer:
 
 ```bash
-python -m pip install "sirm-security==0.1.0rc1"
+python -m pip install "sirm-security==0.1.0rc2"
 ```
 
 ML-KEM and ML-DSA support depends on the active `cryptography` backend. Use the maintained wheel or a supported backend with OpenSSL 3.5 or later, AWS-LC or BoringSSL. An unsupported backend is reported as `KEMError` or `SignatureError`; the package does not substitute a weaker algorithm.
@@ -91,7 +91,35 @@ assert verify_arithion_proof_object(
 
 This confirms only that the exact bytes were signed by the corresponding private key. Run ARITHION's v0.2 kernel and independent verifier separately. Do not promote a signed but unchecked object to a proof.
 
-## 7. Exported private seeds
+## 7. Encrypt and verify a large file or ordered stream
+
+The stream API is intended for large files and archival byte streams. It reads and writes bounded chunks and does not buffer the complete file in memory.
+
+    import os
+    from sirm_security import decrypt_stream, encrypt_stream
+
+    associated_data = b'asset=camera-17;tenant=research'
+    with open('camera.mp4', 'rb') as source, open('camera.sirm', 'wb') as target:
+        encrypt_stream(
+            source, target, recipient_kem_public_key, sender_signing_key,
+            associated_data=associated_data, chunk_size=256 * 1024,
+        )
+
+    temporary_path = 'camera.mp4.partial'
+    with open('camera.sirm', 'rb') as source, open(temporary_path, 'wb') as target:
+        decrypt_stream(
+            source, target, recipient_kem_private_key, trusted_sender_verification_key,
+            associated_data=associated_data,
+        )
+    # Publish only after decrypt_stream has returned successfully.
+    os.replace(temporary_path, 'camera-verified.mp4')
+
+The sender verification key and recipient KEM public key must be authenticated and pinned independently. The mandatory final manifest authenticates the whole-stream digest and counters. Earlier records may already have been written when truncation or an invalid final record is detected, so never expose the temporary output before successful return.
+
+The current format is limited to 32 GiB per independent container/key. Split larger objects into separately encapsulated containers and authenticate the catalog that binds them. This format is ordered: it rejects missing, duplicated and reordered records. It is not an RTP, SRTP, SFrame, WebRTC or UDP packet protocol and does not provide live-media retransmission, jitter buffering, congestion control, replay storage or forward secrecy.
+
+See the [stream container specification](STREAM_CONTAINER_SPEC.md) and [real-time media integration profile](REALTIME_MEDIA.md).
+## 8. Exported private seeds
 
 `export_seed_bytes()` returns private-key material for backup/interoperability. Anyone obtaining an ML-KEM private seed may decapsulate ciphertexts addressed to that key; anyone obtaining an ML-DSA private seed may create signatures under that key. Do not print seeds, commit them, include them in CI artifacts, or store them beside public ciphertexts.
 

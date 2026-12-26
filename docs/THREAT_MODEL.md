@@ -35,7 +35,21 @@ The implementation rejects invalid versions and algorithms, duplicate JSON membe
 
 The SIRM-Core adapter also rejects a row whose schema, request/response digest or self-hash does not match the SIRM-Core schema and canonical serialization.
 
-## 5. Out of scope
+## 5. Stream-container-specific properties
+
+The ordered SIRM Stream Container adds the following objectives and parser checks:
+
+- sender authentication of the fixed session header before KEM decapsulation;
+- recipient and external associated-data binding;
+- per-record AES-GCM confidentiality and integrity with sequence-bound associated data;
+- strict contiguous ordering of record sequence numbers;
+- a mandatory authenticated terminal record with total byte/record counters;
+- a signed final manifest binding the whole-stream SHA-256 digest to the sender and session;
+- rejection of truncated streams, invalid tags, wrong sender/recipient context, sequence gaps and trailing bytes;
+- bounded input buffering with configured record-size limits.
+
+Plaintext chunks are written only after their individual AEAD tags verify. A final signature or truncation failure can occur after prior authenticated chunks have been written. Applications must keep output quarantined until the complete decrypt operation succeeds.
+## 6. Out of scope
 
 The following are not provided by this release candidate:
 
@@ -50,16 +64,16 @@ The following are not provided by this release candidate:
 - formal verification of the Python implementation or its refinement to a Lean model;
 - FIPS 140-3 validation, CAVP certificate or independent third-party cryptographic evaluation.
 
-## 6. Harvest-now-decrypt-later and key compromise
+## 7. Harvest-now-decrypt-later and key compromise
 
 ML-KEM-1024 is selected to provide a standardized post-quantum key-establishment option for data that may be collected today and attacked in the future. If a recipient's long-lived private key is later compromised, previously recorded ciphertexts addressed to that key may become decryptable. This envelope does not provide forward secrecy.
 
 For data whose confidentiality must survive future endpoint compromise, a deployment needs a separately designed ephemeral or ratcheted key-management protocol, strict key rotation and destruction, plus independent review.
 
-## 7. RFT-SIRM experimental research
+## 8. RFT-SIRM experimental research
 
 No security claim is derived from the experimental SU(2), Sierpiński or QPU research projects. Their structures are not used as cryptographic primitives in this profile. They do not provide a post-quantum KEM or signature unless a separate standardized construction and independent cryptanalysis establish that result.
 
-## 8. Evidence boundary
+## 9. Evidence boundary
 
 Tests and CI demonstrate only the properties they exercise. CodeQL is static analysis. pip-audit checks published dependency vulnerability data. Neither is a cryptographic proof. Neither constitutes a penetration test, side-channel analysis, source-to-model refinement proof, independent cryptographic audit, or FIPS validation.
