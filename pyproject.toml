@@ -54,5 +54,3 @@ target-version = "py311"
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
 
-[tool.ruff.lint.isort]
-extra-standard-library = ["tomllib"]

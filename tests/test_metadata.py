@@ -3,7 +3,6 @@ from __future__ import annotations
 import json
 import os
 import re
-import tomllib
 
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
@@ -16,19 +15,31 @@ def _read(relative_path: str) -> str:
 
 
 def test_release_metadata_versions_are_identical() -> None:
-    pyproject = tomllib.loads(_read("pyproject.toml"))
+    pyproject = _read("pyproject.toml")
     citation = _read("CITATION.cff")
     zenodo = json.loads(_read(".zenodo.json"))
     readme = _read("README.md")
     changelog = _read("CHANGELOG.md")
 
-    package_version = pyproject["project"]["version"]
+    project_section = re.search(
+        r"(?ms)^\[project\]\s*(.*?)(?=^\[|\Z)",
+        pyproject,
+    )
+    assert project_section is not None
+    package_version = re.search(
+        r'^version\s*=\s*"([^"]+)"$',
+        project_section.group(1),
+        re.MULTILINE,
+    )
+    assert package_version is not None
+    version = package_version.group(1)
+
     citation_version = re.search(r'^version:\s*"([^"]+)"$', citation, re.MULTILINE)
     assert citation_version is not None
-    assert package_version == citation_version.group(1)
-    assert package_version == zenodo["version"]
-    assert f"Release candidate:** {package_version}" in readme
-    assert f"## {package_version} " in changelog
+    assert version == citation_version.group(1)
+    assert version == zenodo["version"]
+    assert f"Release candidate:** {version}" in readme
+    assert f"## {version} " in changelog
 
 
 def test_readme_local_links_and_badges_resolve() -> None:
