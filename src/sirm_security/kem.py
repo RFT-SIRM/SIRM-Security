@@ -1,4 +1,4 @@
-"""ML-KEM-768 encapsulation and authenticated payload envelopes."""
+"""ML-KEM-1024 encapsulation and authenticated payload envelopes."""
 
 from __future__ import annotations
 
@@ -13,29 +13,29 @@ from dataclasses import dataclass, field
 from cryptography.exceptions import InvalidTag, UnsupportedAlgorithm
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric.mlkem import (
-    MLKEM768PrivateKey,
-    MLKEM768PublicKey,
+    MLKEM1024PrivateKey,
+    MLKEM1024PublicKey,
 )
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 
 from ._encoding import EncodingError, canonical_json_bytes, parse_canonical_json
 
-KEM_ALGORITHM = "ML-KEM-768"
-ENVELOPE_ALGORITHM = "ML-KEM-768+HKDF-SHA-256+AES-256-GCM"
+KEM_ALGORITHM = "ML-KEM-1024"
+ENVELOPE_ALGORITHM = "ML-KEM-1024+HKDF-SHA-256+AES-256-GCM"
 ENVELOPE_VERSION = 1
 MAX_PLAINTEXT_BYTES = 16 * 1024 * 1024
 MAX_ASSOCIATED_DATA_BYTES = 64 * 1024
 MAX_ENVELOPE_BYTES = 24 * 1024 * 1024
-_PUBLIC_KEY_BYTES = 1184
+_PUBLIC_KEY_BYTES = 1568
 _PRIVATE_SEED_BYTES = 64
-_KEM_CIPHERTEXT_BYTES = 1088
+_KEM_CIPHERTEXT_BYTES = 1568
 _SHARED_SECRET_BYTES = 32
 _SALT_BYTES = 32
 _NONCE_BYTES = 12
 _TAG_BYTES = 16
 _KEY_ID_PATTERN = re.compile(r"[0-9a-f]{64}\Z")
-_KDF_INFO = b"SIRM-Security/ML-KEM-768/HKDF-SHA-256/v1\x00"
+_KDF_INFO = b"SIRM-Security/ML-KEM-1024/HKDF-SHA-256/v1\x00"
 _ENVELOPE_DOMAIN = b"SIRM-Security\x00KEM-ENVELOPE\x00v1\x00"
 
 
@@ -84,7 +84,7 @@ def derive_key(
 ) -> bytes:
     """Derive a purpose-specific key from a KEM shared secret using HKDF-SHA-256."""
     if not isinstance(shared_secret, bytes) or len(shared_secret) != _SHARED_SECRET_BYTES:
-        raise KEMError("ML-KEM-768 shared secret must be exactly 32 bytes")
+        raise KEMError("ML-KEM-1024 shared secret must be exactly 32 bytes")
     if not isinstance(salt, bytes) or len(salt) < 16 or len(salt) > 64:
         raise KEMError("HKDF salt must contain 16..64 bytes")
     if not isinstance(info, bytes) or not info or len(info) > 1024:
@@ -236,26 +236,26 @@ def _envelope_aad(
 
 
 class KEMPublicKey:
-    """Public ML-KEM-768 key used to encapsulate secrets and seal messages."""
+    """Public ML-KEM-1024 key used to encapsulate secrets and seal messages."""
 
-    def __init__(self, key: MLKEM768PublicKey) -> None:
+    def __init__(self, key: MLKEM1024PublicKey) -> None:
         self._key = key
         self._public_bytes = key.public_bytes(
             serialization.Encoding.Raw,
             serialization.PublicFormat.Raw,
         )
         if len(self._public_bytes) != _PUBLIC_KEY_BYTES:
-            raise KEMError("ML-KEM-768 public key has an invalid length")
+            raise KEMError("ML-KEM-1024 public key has an invalid length")
         self.key_id = _key_id(self._public_bytes)
 
     @classmethod
     def from_bytes(cls, data: bytes) -> KEMPublicKey:
         if not isinstance(data, bytes) or len(data) != _PUBLIC_KEY_BYTES:
-            raise KEMError("ML-KEM-768 public key must be exactly 1184 bytes")
+            raise KEMError("ML-KEM-1024 public key must be exactly 1568 bytes")
         try:
-            return cls(MLKEM768PublicKey.from_public_bytes(data))
+            return cls(MLKEM1024PublicKey.from_public_bytes(data))
         except (ValueError, UnsupportedAlgorithm) as exc:
-            raise KEMError("ML-KEM-768 public key could not be loaded") from exc
+            raise KEMError("ML-KEM-1024 public key could not be loaded") from exc
 
     def public_bytes(self) -> bytes:
         return self._public_bytes
@@ -264,9 +264,9 @@ class KEMPublicKey:
         try:
             shared_secret, ciphertext = self._key.encapsulate()
         except (ValueError, UnsupportedAlgorithm) as exc:
-            raise KEMError("ML-KEM-768 encapsulation failed") from exc
+            raise KEMError("ML-KEM-1024 encapsulation failed") from exc
         if len(shared_secret) != _SHARED_SECRET_BYTES or len(ciphertext) != _KEM_CIPHERTEXT_BYTES:
-            raise KEMError("cryptographic backend returned invalid ML-KEM-768 output")
+            raise KEMError("cryptographic backend returned invalid ML-KEM-1024 output")
         return KEMEncapsulation(ciphertext=ciphertext, _shared_secret=shared_secret)
 
     def seal(
@@ -311,27 +311,27 @@ class KEMPublicKey:
 
 
 class KEMPrivateKey:
-    """In-memory ML-KEM-768 private key for decapsulation and envelope opening."""
+    """In-memory ML-KEM-1024 private key for decapsulation and envelope opening."""
 
-    def __init__(self, key: MLKEM768PrivateKey) -> None:
+    def __init__(self, key: MLKEM1024PrivateKey) -> None:
         self._key = key
         self._public_key = KEMPublicKey(key.public_key())
 
     @classmethod
     def generate(cls) -> KEMPrivateKey:
         try:
-            return cls(MLKEM768PrivateKey.generate())
+            return cls(MLKEM1024PrivateKey.generate())
         except UnsupportedAlgorithm as exc:
-            raise KEMError("ML-KEM-768 is unavailable in the cryptographic backend") from exc
+            raise KEMError("ML-KEM-1024 is unavailable in the cryptographic backend") from exc
 
     @classmethod
     def from_seed_bytes(cls, seed: bytes) -> KEMPrivateKey:
         if not isinstance(seed, bytes) or len(seed) != _PRIVATE_SEED_BYTES:
-            raise KEMError("ML-KEM-768 private seed must be exactly 64 bytes")
+            raise KEMError("ML-KEM-1024 private seed must be exactly 64 bytes")
         try:
-            return cls(MLKEM768PrivateKey.from_seed_bytes(seed))
+            return cls(MLKEM1024PrivateKey.from_seed_bytes(seed))
         except (ValueError, UnsupportedAlgorithm) as exc:
-            raise KEMError("ML-KEM-768 private seed could not be loaded") from exc
+            raise KEMError("ML-KEM-1024 private seed could not be loaded") from exc
 
     @property
     def public_key(self) -> KEMPublicKey:
@@ -343,11 +343,11 @@ class KEMPrivateKey:
 
     def decapsulate(self, ciphertext: bytes) -> bytes:
         if not isinstance(ciphertext, bytes) or len(ciphertext) != _KEM_CIPHERTEXT_BYTES:
-            raise KEMError("ML-KEM-768 ciphertext must be exactly 1088 bytes")
+            raise KEMError("ML-KEM-1024 ciphertext must be exactly 1568 bytes")
         try:
             shared_secret = self._key.decapsulate(ciphertext)
         except (ValueError, UnsupportedAlgorithm) as exc:
-            raise KEMError("ML-KEM-768 decapsulation failed") from exc
+            raise KEMError("ML-KEM-1024 decapsulation failed") from exc
         if len(shared_secret) != _SHARED_SECRET_BYTES:
             raise KEMError("cryptographic backend returned an invalid shared secret")
         return shared_secret

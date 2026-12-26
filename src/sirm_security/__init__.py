@@ -1,4 +1,4 @@
-"""Post-quantum signing and payload protection for RFT-SIRM software."""
+"""Post-quantum encryption and signature controls for RFT-SIRM software."""
 
 from .integrations import (
     ARITHION_PROOF_CONTEXT,
@@ -9,6 +9,7 @@ from .integrations import (
     verify_sirm_audit_entry,
 )
 from .kem import (
+    ENVELOPE_ALGORITHM,
     KEM_ALGORITHM,
     KEMEncapsulation,
     KEMPrivateKey,
@@ -22,20 +23,31 @@ from .signatures import (
     SigningKey,
     VerificationKey,
 )
+from .signed_envelope import (
+    MAX_SIGNED_PAYLOAD_BYTES,
+    SIGNED_ENVELOPE_CONTEXT,
+    open_and_verify,
+    sign_and_seal,
+)
 
 __all__ = [
     "ARITHION_PROOF_CONTEXT",
+    "ENVELOPE_ALGORITHM",
     "KEM_ALGORITHM",
     "KEMEncapsulation",
     "KEMPrivateKey",
     "KEMPublicKey",
-    "SIRM_AUDIT_CONTEXT",
+    "MAX_SIGNED_PAYLOAD_BYTES",
     "SIGNATURE_ALGORITHM",
+    "SIRM_AUDIT_CONTEXT",
+    "SIGNED_ENVELOPE_CONTEXT",
     "SealedMessage",
     "SignatureEnvelope",
     "SigningKey",
     "VerificationKey",
     "derive_key",
+    "open_and_verify",
+    "sign_and_seal",
     "sign_arithion_proof_object",
     "sign_sirm_audit_entry",
     "verify_arithion_proof_object",

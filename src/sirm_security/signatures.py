@@ -1,4 +1,4 @@
-"""ML-DSA-65 detached signatures with protocol and payload binding."""
+"""ML-DSA-87 detached signatures with protocol and payload binding."""
 
 from __future__ import annotations
 
@@ -12,23 +12,23 @@ from dataclasses import dataclass
 from cryptography.exceptions import InvalidSignature, UnsupportedAlgorithm
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.mldsa import (
-    MLDSA65PrivateKey,
-    MLDSA65PublicKey,
+    MLDSA87PrivateKey,
+    MLDSA87PublicKey,
 )
 
 from ._encoding import EncodingError, canonical_json_bytes, parse_canonical_json
 
-SIGNATURE_ALGORITHM = "ML-DSA-65"
+SIGNATURE_ALGORITHM = "ML-DSA-87"
 SIGNATURE_VERSION = 1
 DEFAULT_SIGNATURE_CONTEXT = "sirm-security-signature-v1"
 MAX_SIGNATURE_CONTEXT_BYTES = 255
 MAX_SIGNED_PAYLOAD_BYTES = 16 * 1024 * 1024
 MAX_SIGNATURE_ENVELOPE_BYTES = 16 * 1024
-_PUBLIC_KEY_BYTES = 1952
+_PUBLIC_KEY_BYTES = 2592
 _PRIVATE_SEED_BYTES = 32
-_SIGNATURE_BYTES = 3309
+_SIGNATURE_BYTES = 4627
 _KEY_ID_PATTERN = re.compile(r"[0-9a-f]{64}\Z")
-_DOMAIN = b"SIRM-Security\x00ML-DSA-65\x00v1\x00"
+_DOMAIN = b"SIRM-Security\x00ML-DSA-87\x00v1\x00"
 
 
 class SignatureError(ValueError):
@@ -157,26 +157,26 @@ class SignatureEnvelope:
 
 
 class VerificationKey:
-    """Public ML-DSA-65 key used to verify detached signatures."""
+    """Public ML-DSA-87 key used to verify detached signatures."""
 
-    def __init__(self, key: MLDSA65PublicKey) -> None:
+    def __init__(self, key: MLDSA87PublicKey) -> None:
         self._key = key
         self._public_bytes = key.public_bytes(
             serialization.Encoding.Raw,
             serialization.PublicFormat.Raw,
         )
         if len(self._public_bytes) != _PUBLIC_KEY_BYTES:
-            raise SignatureError("ML-DSA-65 public key has an invalid length")
+            raise SignatureError("ML-DSA-87 public key has an invalid length")
         self.key_id = _key_id(self._public_bytes)
 
     @classmethod
     def from_bytes(cls, data: bytes) -> VerificationKey:
         if not isinstance(data, bytes) or len(data) != _PUBLIC_KEY_BYTES:
-            raise SignatureError("ML-DSA-65 public key must be exactly 1952 bytes")
+            raise SignatureError("ML-DSA-87 public key must be exactly 1952 bytes")
         try:
-            return cls(MLDSA65PublicKey.from_public_bytes(data))
+            return cls(MLDSA87PublicKey.from_public_bytes(data))
         except (ValueError, UnsupportedAlgorithm) as exc:
-            raise SignatureError("ML-DSA-65 public key could not be loaded") from exc
+            raise SignatureError("ML-DSA-87 public key could not be loaded") from exc
 
     def public_bytes(self) -> bytes:
         return self._public_bytes
@@ -218,31 +218,31 @@ class VerificationKey:
 
 
 class SigningKey:
-    """In-memory ML-DSA-65 private key.
+    """In-memory ML-DSA-87 private key.
 
     The object does not persist private material. Exported seed bytes are private-key
     material and must be protected as carefully as the key itself.
     """
 
-    def __init__(self, key: MLDSA65PrivateKey) -> None:
+    def __init__(self, key: MLDSA87PrivateKey) -> None:
         self._key = key
         self._public_key = VerificationKey(key.public_key())
 
     @classmethod
     def generate(cls) -> SigningKey:
         try:
-            return cls(MLDSA65PrivateKey.generate())
+            return cls(MLDSA87PrivateKey.generate())
         except UnsupportedAlgorithm as exc:
-            raise SignatureError("ML-DSA-65 is unavailable in the cryptographic backend") from exc
+            raise SignatureError("ML-DSA-87 is unavailable in the cryptographic backend") from exc
 
     @classmethod
     def from_seed_bytes(cls, seed: bytes) -> SigningKey:
         if not isinstance(seed, bytes) or len(seed) != _PRIVATE_SEED_BYTES:
-            raise SignatureError("ML-DSA-65 private seed must be exactly 32 bytes")
+            raise SignatureError("ML-DSA-87 private seed must be exactly 32 bytes")
         try:
-            return cls(MLDSA65PrivateKey.from_seed_bytes(seed))
+            return cls(MLDSA87PrivateKey.from_seed_bytes(seed))
         except (ValueError, UnsupportedAlgorithm) as exc:
-            raise SignatureError("ML-DSA-65 private seed could not be loaded") from exc
+            raise SignatureError("ML-DSA-87 private seed could not be loaded") from exc
 
     @property
     def public_key(self) -> VerificationKey:
@@ -270,7 +270,7 @@ class SigningKey:
                 context_bytes,
             )
         except (ValueError, UnsupportedAlgorithm) as exc:
-            raise SignatureError("ML-DSA-65 signing failed") from exc
+            raise SignatureError("ML-DSA-87 signing failed") from exc
         if len(signature) != _SIGNATURE_BYTES:
             raise SignatureError("cryptographic backend returned an invalid signature length")
         return SignatureEnvelope(
