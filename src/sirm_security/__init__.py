@@ -9,15 +9,18 @@ from .integrations import (
     verify_sirm_audit_entry,
 )
 from .kem import (
+    AuthenticationError,
     ENVELOPE_ALGORITHM,
     KEM_ALGORITHM,
     KEMEncapsulation,
     KEMPrivateKey,
     KEMPublicKey,
+    KEMError,
     SealedMessage,
     derive_key,
 )
 from .signatures import (
+    SignatureError,
     SIGNATURE_ALGORITHM,
     SignatureEnvelope,
     SigningKey,
@@ -32,10 +35,12 @@ from .signed_envelope import (
 
 __all__ = [
     "ARITHION_PROOF_CONTEXT",
+    "AuthenticationError",
     "ENVELOPE_ALGORITHM",
     "KEM_ALGORITHM",
     "KEMEncapsulation",
     "KEMPrivateKey",
+    "KEMError",
     "KEMPublicKey",
     "MAX_SIGNED_PAYLOAD_BYTES",
     "SIGNATURE_ALGORITHM",
@@ -43,6 +48,7 @@ __all__ = [
     "SIGNED_ENVELOPE_CONTEXT",
     "SealedMessage",
     "SignatureEnvelope",
+    "SignatureError",
     "SigningKey",
     "VerificationKey",
     "derive_key",
