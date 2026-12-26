@@ -48,10 +48,10 @@ def test_benchmark_emits_machine_readable_verified_result(tmp_path) -> None:
 
 def test_benchmark_rejects_file_above_container_limit(tmp_path) -> None:
     report_path = tmp_path / "must-not-exist.json"
-    result = subprocess.run(
+    result = run(
         [
-            sys.executable,
-            str(SCRIPT),
+            executable,
+            SCRIPT,
             "--size-mib",
             str(32 * 1024 + 1),
             "--json-output",
