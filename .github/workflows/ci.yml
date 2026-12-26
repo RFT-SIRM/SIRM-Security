@@ -56,10 +56,20 @@ jobs:
         run: python -m build
       - name: Audit third-party dependencies
         run: pip-audit . --strict
-      - name: Install and test the built wheel
+      - name: Verify and test the installed wheel
         run: |
           python -m pip install --force-reinstall --no-deps dist/*.whl
-          python -m pytest -q
+          python - <<'PY'
+          from pathlib import Path
+          import sirm_security
+
+          imported = Path(sirm_security.__file__).resolve()
+          source_package = (Path.cwd() / "src" / "sirm_security").resolve()
+          if imported.is_relative_to(source_package):
+              raise SystemExit(f"expected the installed wheel, imported source tree: {imported}")
+          print(f"Imported installed package: {imported}")
+          PY
+          python -m pytest -q -c /dev/null tests
       - name: Generate distribution checksums
         run: |
           cd dist

@@ -65,6 +65,7 @@ def test_stream_documentation_keeps_archival_and_media_scopes_separate() -> None
     assert "does not currently deliver real-time media" in media_spec
     assert "Do not packetize SIRM Stream Container records onto UDP" in architecture
 
+
 def test_readme_documents_source_install_for_current_candidate() -> None:
     readme = _read("README.md")
 
