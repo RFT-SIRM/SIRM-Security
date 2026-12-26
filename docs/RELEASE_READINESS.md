@@ -1,6 +1,12 @@
 # Release Readiness
 
 ## Candidate
+
+- Package version: `0.1.0rc2`
+- License: BUSL-1.1, Additional Use Grant: None
+- Algorithms: ML-KEM-1024 and ML-DSA-87
+- Documentation: README, mathematical foundations, protocol, user guide, threat model and key-management policy
+
 ## Published release record
 
 - Git tag: [`v0.1.0-rc.2`](https://github.com/RFT-SIRM/SIRM-Security/releases/tag/v0.1.0-rc.2)
@@ -14,12 +20,6 @@
 - Zenodo stores the GitHub-tag source archive `RFT-SIRM/SIRM-Security-v0.1.0-rc.2.zip` (93,068 bytes).
 - The release-specific CI artifact contains the wheel, source distribution and `SHA256SUMS`: [Actions artifact 17892676193](https://github.com/RFT-SIRM/SIRM-Security/actions/runs/51897770428/artifacts/17892676193). It is retained by Actions until 2027-01-25 and is not attached to the GitHub Release.
 - GitHub Release currently reports `prerelease: false` and has no uploaded assets. The GitHub release flag therefore still needs to be switched to pre-release to match the `0.1.0rc2` status. The Zenodo record itself is published and correctly identifies the version as `0.1.0rc2`.
-
-
-- Package version: `0.1.0rc2`
-- License: BUSL-1.1, Additional Use Grant: None
-- Algorithms: ML-KEM-1024 and ML-DSA-87
-- Documentation: README, mathematical foundations, protocol, user guide, threat model and key-management policy
 
 ## Verified in the current development line
 
