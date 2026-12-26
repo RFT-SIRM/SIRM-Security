@@ -93,7 +93,7 @@ class SignatureEnvelope:
     version: int = SIGNATURE_VERSION
 
     def __post_init__(self) -> None:
-        if self.version != SIGNATURE_VERSION or isinstance(self.version, bool):
+        if type(self.version) is not int or self.version != SIGNATURE_VERSION:
             raise SignatureError("unsupported signature-envelope version")
         if self.algorithm != SIGNATURE_ALGORITHM:
             raise SignatureError("unsupported signature algorithm")
@@ -212,7 +212,7 @@ class VerificationKey:
                 _signing_input(payload, context_bytes),
                 context_bytes,
             )
-        except InvalidSignature:
+        except (InvalidSignature, ValueError):
             return False
         return True
 

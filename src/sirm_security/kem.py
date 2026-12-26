@@ -10,16 +10,14 @@ import os
 import re
 from dataclasses import dataclass, field
 
-from cryptography.exceptions import UnsupportedAlgorithm
-from cryptography.hazmat.primitives import hashes
+from cryptography.exceptions import InvalidTag, UnsupportedAlgorithm
+from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric.mlkem import (
     MLKEM768PrivateKey,
     MLKEM768PublicKey,
 )
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
-from cryptography.exceptions import InvalidTag
-
 from ._encoding import EncodingError, canonical_json_bytes, parse_canonical_json
 
 KEM_ALGORITHM = "ML-KEM-768"
@@ -145,7 +143,11 @@ class SealedMessage:
             or _KEY_ID_PATTERN.fullmatch(self.associated_data_sha256) is None
         ):
             raise KEMError("associated_data_sha256 must be a lowercase SHA-256 digest")
-        _b64decode(self.kem_ciphertext, expected_length=_KEM_CIPHERTEXT_BYTES, name="KEM ciphertext")
+        _b64decode(
+            self.kem_ciphertext,
+            expected_length=_KEM_CIPHERTEXT_BYTES,
+            name="KEM ciphertext",
+        )
         _b64decode(self.salt, expected_length=_SALT_BYTES, name="salt")
         _b64decode(self.nonce, expected_length=_NONCE_BYTES, name="nonce")
         if not isinstance(self.ciphertext, str) or len(self.ciphertext) > MAX_ENVELOPE_BYTES:
@@ -154,7 +156,10 @@ class SealedMessage:
             decoded = base64.b64decode(self.ciphertext.encode("ascii"), validate=True)
         except (UnicodeEncodeError, binascii.Error, ValueError) as exc:
             raise KEMError("encrypted payload is not valid canonical base64") from exc
-        if _b64encode(decoded) != self.ciphertext or not _TAG_BYTES <= len(decoded) <= MAX_PLAINTEXT_BYTES + _TAG_BYTES:
+        if (
+            _b64encode(decoded) != self.ciphertext
+            or not _TAG_BYTES <= len(decoded) <= MAX_PLAINTEXT_BYTES + _TAG_BYTES
+        ):
             raise KEMError("encrypted payload has an invalid encoding or length")
 
     def to_dict(self) -> dict[str, str | int]:
