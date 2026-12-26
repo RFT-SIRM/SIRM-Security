@@ -685,3 +685,37 @@ def test_stream_enforces_record_count_limit_on_writer_and_reader(monkeypatch) ->
             recipient,
             sender.public_key,
         )
+
+def test_decrypt_file_does_not_publish_when_final_manifest_signature_fails(
+    tmp_path, monkeypatch
+) -> None:
+    from sirm_security import decrypt_file
+
+    encrypted, recipient, sender, _ = _round_trip(
+        b"final signature quarantine" * 400,
+        chunk_size=4096,
+    )
+    source = tmp_path / "valid-container.sirm"
+    destination = tmp_path / "must-not-be-published.bin"
+    source.write_bytes(encrypted)
+
+    verification_key = sender.public_key
+    original_verify = verification_key.verify
+    verification_calls = 0
+
+    def reject_final_manifest(payload, envelope, *, context):
+        nonlocal verification_calls
+        verification_calls += 1
+        if verification_calls == 2:
+            return False
+        return original_verify(payload, envelope, context=context)
+
+    monkeypatch.setattr(verification_key, "verify", reject_final_manifest)
+
+    with pytest.raises(StreamAuthenticationError):
+        decrypt_file(source, destination, recipient, verification_key)
+
+    assert verification_calls == 2
+    assert not destination.exists()
+    assert list(tmp_path.glob(".must-not-be-published.bin.*.partial")) == []
+
