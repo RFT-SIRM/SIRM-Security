@@ -16,17 +16,19 @@ The GitHub Actions workflow `Stream performance benchmark` runs three chunk-size
 
 Sequential measurements share one runner instance, although repeated reads may be served from the operating-system page cache; the benchmark does not flush disk caches or claim cold-storage throughput. Hosted-runner measurements are useful for comparing configurations under one environment. They are not a performance guarantee and must not be substituted for measurements on the deployment hardware, storage and cryptographic backend.
 
-## Initial hosted-runner baseline
+## Hosted-runner baseline
 
-A first sequential comparison was collected on 26 December 2026 using one `ubuntu-latest` runner instance: Linux `7.0.0-1024-azure`, x86_64, 4 reported CPUs, Python 3.13.18 and cryptography 51.0.1. The test used a 64-MiB deterministic input and three complete encrypt/decrypt repetitions per chunk size; all three plaintext digests verified.
+The final release-candidate benchmark was collected on 26 December 2026 in one sequential GitHub Actions job on a single `ubuntu-latest` runner instance: Linux `7.0.0-1024-azure`, x86_64, 4 reported CPUs, Python 3.13.18 and cryptography 51.0.1. The input was 64 MiB; each chunk-size configuration ran three complete encrypt/decrypt repetitions, and every plaintext SHA-256 digest verified.
 
 | Chunk size | Encryption median | Decryption median |
 |---:|---:|---:|
-| 64 KiB | 189.44 MiB/s | 167.09 MiB/s |
-| 256 KiB | 201.20 MiB/s | 204.45 MiB/s |
-| 1024 KiB | 201.13 MiB/s | 203.22 MiB/s |
+| 64 KiB | 498.97 MiB/s | 485.28 MiB/s |
+| 256 KiB | 582.55 MiB/s | 503.23 MiB/s |
+| 1024 KiB | 593.07 MiB/s | 417.01 MiB/s |
 
-On this runner, 256 and 1024 KiB were effectively tied; 64 KiB was slower. The 256-KiB default is therefore retained. This is one hosted-runner sample, not a statistical characterization of other systems. The benchmark does not flush the OS page cache, and repeated reads may be cache-served. Re-run the same comparison on the deployment server before changing defaults or making performance claims. The raw JSON and logs are retained in [GitHub Actions run 51893725686](https://github.com/RFT-SIRM/SIRM-Security/actions/runs/51893725686).
+For this session, 1024 KiB improved median encryption throughput by only about 1.8% relative to 256 KiB, while its decryption median was about 17% lower. The 256-KiB default therefore remains the balanced choice; this is not a universal optimum. A separate earlier hosted-runner invocation with the same reported OS/Python/backend signature produced materially lower throughput, which demonstrates that the hosted environment and its workload vary between sessions. The benchmark does not flush the OS page cache, and repeated reads may be cache-served. These figures are an engineering smoke baseline, not a performance guarantee. Re-run the comparison on the deployment server and storage before making a production performance claim or changing defaults.
+
+The final run and its retained JSON/log artifact are available in [GitHub Actions run 51895175071](https://github.com/RFT-SIRM/SIRM-Security/actions/runs/51895175071). An earlier sequential sample is preserved in [run 51893725686](https://github.com/RFT-SIRM/SIRM-Security/actions/runs/51893725686).
 
 ## Measurements
 
