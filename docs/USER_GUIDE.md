@@ -8,7 +8,7 @@ Install the package on Python 3.11 or newer:
 python -m pip install "sirm-security==0.1.0rc1"
 ```
 
-ML-KEM and ML-DSA support depends on the active `cryptography` backend. Use the maintained wheel or a supported backend with OpenSSL 3.5 or later, AWS-LC or BoringSSL. A backend that does not implement the required algorithm raises `UnsupportedAlgorithm`; the package does not substitute a weaker algorithm.
+ML-KEM and ML-DSA support depends on the active `cryptography` backend. Use the maintained wheel or a supported backend with OpenSSL 3.5 or later, AWS-LC or BoringSSL. An unsupported backend is reported as `KEMError` or `SignatureError`; the package does not substitute a weaker algorithm.
 
 ## 2. Generate independent keys
 

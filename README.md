@@ -45,7 +45,7 @@ Python 3.11 or later is required.
 python -m pip install "sirm-security==0.1.0rc1"
 ```
 
-The package depends on `cryptography` 50.0.2 through 51.x. ML-KEM and ML-DSA API availability depends on the active cryptographic backend. The `cryptography` project documents support with OpenSSL 3.5 or later and with AWS-LC/BoringSSL backends; an unsupported backend raises `UnsupportedAlgorithm`. Installing the Python package alone does not certify the backend or its deployment.
+The package depends on `cryptography` 50.0.2 through 51.x. ML-KEM and ML-DSA API availability depends on the active cryptographic backend. The `cryptography` project documents support with OpenSSL 3.5 or later and with AWS-LC/BoringSSL backends. SIRM-Security wraps unsupported-backend failures as `KEMError` or `SignatureError`; it does not substitute a weaker algorithm. Installing the Python package alone does not certify the backend or its deployment.
 
 For tests and development:
 
