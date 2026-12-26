@@ -22,7 +22,7 @@ SIGNED_ENVELOPE_FORMAT = "sirm-security-signed-payload"
 SIGNED_ENVELOPE_VERSION = 1
 MAX_SIGNED_PAYLOAD_BYTES = 8 * 1024 * 1024
 MAX_SIGNED_ENVELOPE_BYTES = 12 * 1024 * 1024
-_SIGNING_DOMAIN = b"SIRM-Security\\x00SIGNED-ENVELOPE\\x00v1\\x00"
+_SIGNING_DOMAIN = b"SIRM-Security\x00SIGNED-ENVELOPE\x00v1\x00"
 
 
 def _b64encode(value: bytes) -> str:
@@ -55,7 +55,7 @@ def _signing_input(
         "recipient_key_id": recipient_key_id,
         "associated_data_sha256": associated_data_sha256,
     }
-    return _SIGNING_DOMAIN + canonical_json_bytes(header) + b"\\x00" + payload
+    return _SIGNING_DOMAIN + canonical_json_bytes(header) + b"\x00" + payload
 
 
 def sign_and_seal(
