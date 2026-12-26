@@ -686,6 +686,7 @@ def test_stream_enforces_record_count_limit_on_writer_and_reader(monkeypatch) ->
             sender.public_key,
         )
 
+
 def test_decrypt_file_does_not_publish_when_final_manifest_signature_fails(
     tmp_path, monkeypatch
 ) -> None:
