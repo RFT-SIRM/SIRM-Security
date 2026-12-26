@@ -16,6 +16,18 @@ The GitHub Actions workflow `Stream performance benchmark` runs three chunk-size
 
 Sequential measurements share one runner instance, although repeated reads may be served from the operating-system page cache; the benchmark does not flush disk caches or claim cold-storage throughput. Hosted-runner measurements are useful for comparing configurations under one environment. They are not a performance guarantee and must not be substituted for measurements on the deployment hardware, storage and cryptographic backend.
 
+## Initial hosted-runner baseline
+
+A first sequential comparison was collected on 26 December 2026 using one `ubuntu-latest` runner instance: Linux `7.0.0-1024-azure`, x86_64, 4 reported CPUs, Python 3.13.18 and cryptography 51.0.1. The test used a 64-MiB deterministic input and three complete encrypt/decrypt repetitions per chunk size; all three plaintext digests verified.
+
+| Chunk size | Encryption median | Decryption median |
+|---:|---:|---:|
+| 64 KiB | 189.44 MiB/s | 167.09 MiB/s |
+| 256 KiB | 201.20 MiB/s | 204.45 MiB/s |
+| 1024 KiB | 201.13 MiB/s | 203.22 MiB/s |
+
+On this runner, 256 and 1024 KiB were effectively tied; 64 KiB was slower. The 256-KiB default is therefore retained. This is one hosted-runner sample, not a statistical characterization of other systems. The benchmark does not flush the OS page cache, and repeated reads may be cache-served. Re-run the same comparison on the deployment server before changing defaults or making performance claims. The raw JSON and logs are retained in [GitHub Actions run 51893725686](https://github.com/RFT-SIRM/SIRM-Security/actions/runs/51893725686).
+
 ## Measurements
 
 1. ML-KEM-1024 encapsulation and decapsulation latency.
