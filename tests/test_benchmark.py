@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import json
 import os
-import subprocess
-import sys
+from subprocess import run
+from sys import executable, version
 
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
@@ -12,9 +12,9 @@ SCRIPT = os.path.join(ROOT, "benchmarks", "benchmark_stream.py")
 
 def test_benchmark_emits_machine_readable_verified_result(tmp_path) -> None:
     report_path = tmp_path / "benchmark.json"
-    result = subprocess.run(
+    result = run(
         [
-            sys.executable,
+            executable,
             SCRIPT,
             "--size-mib",
             "1",
@@ -37,7 +37,7 @@ def test_benchmark_emits_machine_readable_verified_result(tmp_path) -> None:
     assert report["parameters"]["plaintext_bytes"] == 1024 * 1024
     assert report["parameters"]["chunk_bytes"] == 64 * 1024
     assert report["parameters"]["repeats"] == 1
-    assert report["environment"]["python"] == sys.version.split()[0]
+    assert report["environment"]["python"] == version.split()[0]
     assert report["environment"]["cryptography"]
     assert report["result"]["digest_verification"] == "PASS"
     assert len(report["result"]["plaintext_sha256"]) == 64
