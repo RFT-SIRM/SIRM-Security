@@ -6,7 +6,7 @@
 
 <p align="center"><a href="docs/USER_GUIDE.md"><img src="docs/badges/signed-envelope.svg" alt="Signed and sealed message" width="154" height="31"></a>&#160;&#160;&#160;<a href="docs/PROTOCOL_SPEC.md#6-sirm-core-audit-row"><img src="docs/badges/audit-signing.svg" alt="SIRM-Core audit signing" width="154" height="31"></a>&#160;&#160;&#160;<a href="docs/PROTOCOL_SPEC.md#7-arithion-proof-objects"><img src="docs/badges/arithion-signing.svg" alt="ARITHION proof signing" width="154" height="31"></a>&#160;&#160;&#160;<a href="https://github.com/RFT-SIRM/SIRM-Security/actions"><img src="docs/badges/ci-codeql.svg" alt="CI and CodeQL" width="154" height="31"></a>&#160;&#160;&#160;<a href="LICENSE"><img src="docs/badges/license.svg" alt="BUSL-1.1 source available" width="154" height="31"></a></p>
 
-**Release candidate:** [0.1.0rc2](https://github.com/RFT-SIRM/SIRM-Security/releases/tag/v0.1.0-rc.2)  
+**Release candidate:** 0.1.0rc2 · [GitHub Release](https://github.com/RFT-SIRM/SIRM-Security/releases/tag/v0.1.0-rc.2)  
 **Zenodo DOI:** [10.5281/zenodo.25647327](https://doi.org/10.5281/zenodo.25647327) · **Concept DOI:** [10.5281/zenodo.25647326](https://doi.org/10.5281/zenodo.25647326)  
 **Cryptographic profile:** NIST security category 5 parameter sets
 
