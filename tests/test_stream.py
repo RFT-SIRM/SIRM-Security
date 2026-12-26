@@ -599,3 +599,98 @@ def test_stream_gcm_usage_budget_matches_container_limits() -> None:
     assert invocations < 1 << 64
     assert aggregate_blocks == 2_206_204_934
     assert aggregate_blocks < 1 << 32
+
+
+
+def test_stream_enforces_plaintext_byte_limit_on_writer_and_reader(monkeypatch) -> None:
+    from sirm_security import stream as stream_module
+
+    recipient = KEMPrivateKey.generate()
+    sender = SigningKey.generate()
+    valid_wire = io.BytesIO()
+    encrypt_stream(
+        io.BytesIO(b"x" * 9),
+        valid_wire,
+        recipient.public_key,
+        sender,
+        chunk_size=4096,
+    )
+
+    monkeypatch.setattr(stream_module, "MAX_STREAM_BYTES", 8)
+
+    with pytest.raises(StreamError, match="32-GiB per-key limit"):
+        encrypt_stream(
+            io.BytesIO(b"x" * 9),
+            io.BytesIO(),
+            recipient.public_key,
+            sender,
+            chunk_size=4096,
+        )
+
+    with pytest.raises(StreamFormatError, match="32-GiB per-key limit"):
+        decrypt_stream(
+            io.BytesIO(valid_wire.getvalue()),
+            io.BytesIO(),
+            recipient,
+            sender.public_key,
+        )
+
+
+def test_stream_enforces_record_count_limit_on_writer_and_reader(monkeypatch) -> None:
+    from sirm_security import stream as stream_module
+
+    recipient = KEMPrivateKey.generate()
+    sender = SigningKey.generate()
+    one_record = io.BytesIO()
+    encrypt_stream(
+        io.BytesIO(b"x" * 4096),
+        one_record,
+        recipient.public_key,
+        sender,
+        chunk_size=4096,
+    )
+    two_records = io.BytesIO()
+    encrypt_stream(
+        io.BytesIO(b"x" * 8192),
+        two_records,
+        recipient.public_key,
+        sender,
+        chunk_size=4096,
+    )
+
+    monkeypatch.setattr(stream_module, "MAX_STREAM_RECORDS", 1)
+
+    # The configured record-count limit is inclusive.
+    accepted = io.BytesIO()
+    encrypt_stream(
+        io.BytesIO(b"x" * 4096),
+        accepted,
+        recipient.public_key,
+        sender,
+        chunk_size=4096,
+    )
+    restored = io.BytesIO()
+    decrypt_stream(
+        io.BytesIO(accepted.getvalue()),
+        restored,
+        recipient,
+        sender.public_key,
+    )
+    assert restored.getvalue() == b"x" * 4096
+
+    with pytest.raises(StreamError, match="maximum number"):
+        encrypt_stream(
+            io.BytesIO(b"x" * 8192),
+            io.BytesIO(),
+            recipient.public_key,
+            sender,
+            chunk_size=4096,
+        )
+
+    with pytest.raises(StreamFormatError, match="maximum record count"):
+        decrypt_stream(
+            io.BytesIO(two_records.getvalue()),
+            io.BytesIO(),
+            recipient,
+            sender.public_key,
+        )
