@@ -12,6 +12,9 @@ All notable changes to SIRM-Security are recorded here.
 - Add Atheris coverage-guided fuzzing for the stream record parser, with a dedicated scheduled/manual workflow and retained corpus/crash artifacts.
 - Add Hypothesis checks for arbitrary short headers and truncation points, and a 64-MiB file round trip with incremental digest verification.
 - Document the deterministic 96-bit GCM IV invocation limits and a conservative per-container GHASH block budget; constrain the benchmark size to the 32-GiB format limit.
+- Add a regression test that recomputes the per-container GCM invocation and aggregate GHASH block budget from the implementation constants.
+- Test the minimum declared cryptography backend (50.0.2) separately from the current dependency resolution, including dependency consistency and vulnerability checks.
+- Upgrade the fuzz artifact uploader to the Node 24-based, immutable-pinned upload-artifact v7.0.2 action.
 - Expand CI to test the installed wheel, audit third-party dependencies without attempting to look up the unpublished local package, and test Python 3.13 on macOS and Windows.
 - Pin checkout and Python setup actions to verified immutable commit SHAs; Dependabot continues to manage action updates.
 - Document the distinction between ordered archival streams and real-time media protocols, with SFrame, SRTP, MLS and hybrid TLS integration boundaries.

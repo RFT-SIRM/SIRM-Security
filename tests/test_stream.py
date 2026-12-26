@@ -570,3 +570,32 @@ def test_stream_uses_unique_sequential_nonces_for_all_records(monkeypatch) -> No
     assert all(len(nonce) == 12 for nonce in observed)
     assert len({nonce[:4] for nonce in observed}) == 1
     assert [int.from_bytes(nonce[4:], "big") for nonce in observed] == [0, 1, 2, 3]
+
+
+
+def test_stream_gcm_usage_budget_matches_container_limits() -> None:
+    from sirm_security.stream import (
+        MAX_STREAM_BYTES,
+        MAX_STREAM_RECORDS,
+        MAX_TRAILER_BYTES,
+        _RECORD_DOMAIN,
+        _RECORD_HEADER,
+    )
+
+    aad_bytes = len(_RECORD_DOMAIN) + 32 + _RECORD_HEADER.size
+    aad_blocks = (aad_bytes + 15) // 16
+    invocations = MAX_STREAM_RECORDS + 1
+    aggregate_blocks = (
+        (MAX_STREAM_BYTES + 15) // 16
+        + MAX_STREAM_RECORDS
+        + aad_blocks * invocations
+        + invocations
+        + (MAX_TRAILER_BYTES + 15) // 16
+    )
+
+    assert _RECORD_HEADER.size == 13
+    assert aad_bytes == 76
+    assert aad_blocks == 5
+    assert invocations < 1 << 64
+    assert aggregate_blocks == 2_206_204_934
+    assert aggregate_blocks < 1 << 32

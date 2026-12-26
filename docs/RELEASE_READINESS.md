@@ -9,7 +9,7 @@
 
 ## Verified in the current development line
 
-The repository CI and CodeQL workflows are release-process gates, but GitHub branch protection does not currently enforce them. The CI matrix tests CPython 3.11 through 3.15 on Linux, and Python 3.13 on macOS and Windows. Quality checks include Ruff over the source, tests, benchmarks and fuzz harness; source/wheel build; testing the installed wheel; strict pip-audit of declared runtime dependencies; and Hypothesis-based stream properties. The signed-message tests cover successful decrypt-and-verify, sender-key substitution and associated-data substitution. The audit adapter tests use the SIRM-Core v1 ledger row structure.
+The repository CI and CodeQL workflows are release-process gates, but GitHub branch protection does not currently enforce them. The CI matrix tests CPython 3.11 through 3.15 on Linux, and Python 3.13 on macOS and Windows. Quality checks include Ruff over the source, tests, benchmarks and fuzz harness; source/wheel build; testing the installed wheel; strict pip-audit of declared runtime dependencies; Hypothesis-based stream properties; and a separate Python 3.13 job that pins the minimum declared cryptography backend (50.0.2), runs pip-check/audit, and executes the complete test suite. The signed-message tests cover successful decrypt-and-verify, sender-key substitution and associated-data substitution. The audit adapter tests use the SIRM-Core v1 ledger row structure.
 
 The result links and commit SHA for each final candidate must be recorded only after that exact commit completes every required workflow successfully.
 
@@ -22,7 +22,7 @@ Before production use of the stream container, require an independent review of 
 A production real-time media profile remains a separate project gate. It requires selected SFrame/SRTP/WebRTC profiles, a reviewed key-management integration, two-implementation interoperability, packet-loss/reordering/MTU/congestion testing and group-key lifecycle validation if MLS is used. The stream container is not a live-media transport.
 ## Blockers before production use
 
-1. Independent cryptographic design and implementation review by qualified reviewers, including nonce uniqueness, total AES-GCM key usage and multi-message authentication bounds.
+1. Independent cryptographic design and implementation review by qualified reviewers, including nonce uniqueness, total AES-GCM key usage and multi-message authentication bounds. The aggregate GHASH block budget is also asserted in CI against the concrete format constants.
 2. Operational key custody, distribution, rotation, recovery and revocation.
 3. A trust and identity model for sender public keys.
 4. Durable anti-replay protection and an explicit forward-secrecy strategy.

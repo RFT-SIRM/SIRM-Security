@@ -61,6 +61,53 @@ jobs:
           python -m pip install --force-reinstall --no-deps dist/*.whl
           python -m pytest -q
 
+  minimum-cryptography:
+    name: Minimum cryptography 50.0.2 / Python 3.13
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+          cache: pip
+      - name: Install package, test and audit tools
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[test]" pip-audit
+      - name: Install the minimum supported cryptography backend
+        run: python -m pip install --force-reinstall "cryptography==50.0.2"
+      - name: Check dependency consistency
+        run: python -m pip check
+      - name: Audit the resolved minimum-version environment
+        run: |
+          python - <<'PY'
+          import subprocess
+          import sys
+          from pathlib import Path
+
+          frozen = subprocess.check_output(
+              [sys.executable, "-m", "pip", "freeze"],
+              text=True,
+          ).splitlines()
+          requirements = [
+              line
+              for line in frozen
+              if line.strip()
+              and not line.startswith(("-e ", "#"))
+              and not line.lower().startswith("sirm-security")
+          ]
+          Path("/tmp/sirm-minimum-requirements.txt").write_text(
+              "\n".join(requirements) + "\n",
+              encoding="utf-8",
+          )
+          PY
+          pip-audit --requirement /tmp/sirm-minimum-requirements.txt --strict
+      - name: Run tests on minimum supported cryptography
+        run: python -m pytest -q
+
   platform-compatibility:
     name: ${{ matrix.os }} / Python 3.13
     runs-on: ${{ matrix.os }}
