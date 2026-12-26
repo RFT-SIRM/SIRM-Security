@@ -18,7 +18,7 @@ from .signatures import (
 
 SIRM_AUDIT_CONTEXT = "sirm-core-audit-entry-v1"
 ARITHION_PROOF_CONTEXT = "arithion-proof-object-v2"
-_SHA256_PATTERN = re.compile(r"[0-9a-f]{64}\\Z")
+_SHA256_PATTERN = re.compile("[0-9a-f]{64}")
 
 _SIRM_AUDIT_FIELDS = {
     "schema_version",

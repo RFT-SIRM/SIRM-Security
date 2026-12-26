@@ -4,15 +4,15 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sirm-security"
-version = "0.1.0.dev0"
-description = "Post-quantum signatures and KEM-based payload protection for the RFT-SIRM ecosystem"
+version = "0.1.0rc1"
+description = "Category-five post-quantum key establishment and digital signatures for RFT-SIRM"
 readme = "README.md"
 license = "BUSL-1.1"
 license-files = ["LICENSE"]
 requires-python = ">=3.11"
 authors = [{ name = "Evgeny Zaprudnov" }]
 classifiers = [
-  "Development Status :: 3 - Alpha",
+  "Development Status :: 4 - Beta",
   "Intended Audience :: Developers",
   "Operating System :: OS Independent",
   "Programming Language :: Python :: 3",
@@ -37,7 +37,7 @@ test = [
 Repository = "https://github.com/RFT-SIRM/SIRM-Security"
 Issues = "https://github.com/RFT-SIRM/SIRM-Security/issues"
 Security = "https://github.com/RFT-SIRM/SIRM-Security/security"
-License = "https://github.com/RFT-SIRM/SIRM-Security/blob/main/LICENSE"
+License = "https://spdx.org/licenses/BUSL-1.1.html"
 
 [tool.setuptools.packages.find]
 where = ["src"]

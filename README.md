@@ -1,0 +1,131 @@
+# SIRM-Security
+
+POST-QUANTUM KEY ESTABLISHMENT / DIGITAL SIGNATURES / EVIDENCE PROTECTION
+
+**Release candidate:** 0.1.0rc1  
+**Cryptographic profile:** NIST security category 5 parameter sets
+
+SIRM-Security is the cryptographic protection layer for the RFT-SIRM software and mathematical-evidence ecosystem. It combines standardized post-quantum primitives with strict, versioned application envelopes and byte-preserving signatures for audit records and mathematical proof artifacts.
+
+The project does not claim that any implementation is impossible to break. NIST describes ML-KEM and ML-DSA as believed secure against adversaries with large-scale quantum computers; that is a standards-based security assessment, not an unconditional guarantee. The implementation, key lifecycle, platform, deployment and application protocol remain part of the security boundary.
+
+## Cryptographic profile
+
+| Purpose | Algorithm | Standard / profile |
+|---|---|---|
+| Post-quantum key establishment | **ML-KEM-1024** | NIST FIPS 203, security category 5 |
+| Post-quantum digital signatures | **ML-DSA-87** | NIST FIPS 204, security category 5 |
+| Key derivation | HKDF-SHA-256 | RFC 5869 |
+| Authenticated encryption | AES-256-GCM | 256-bit key, 96-bit nonce, 128-bit authentication tag |
+| Key identifiers and content digests | SHA-256 | Domain-specific identifiers and integrity digests |
+
+ML-KEM is a key-encapsulation mechanism, not an encryption algorithm by itself. SIRM-Security derives a purpose-specific symmetric key from its shared secret and uses AES-256-GCM for payload encryption. ML-DSA signs the original payload bytes and binds the signature to a protocol context.
+
+The category-five designation refers to the NIST parameter-set security category. It is not a proof of absolute security and should not be restated as an exact number of bits of quantum attack cost.
+
+## What the package provides
+
+- **Recipient-bound payload protection:** ML-KEM-1024, HKDF-SHA-256 and AES-256-GCM with authenticated envelope metadata.
+- **Detached digital signatures:** ML-DSA-87 signatures with protocol-domain separation, payload digest and public-key identifier.
+- **Signed-and-sealed messages:** the sender signs the payload; the recipient decrypts it and verifies the sender signature before the API releases the payload.
+- **SIRM-Core audit signing:** validates the actual SIRM-Core ledger row schema, response digest and row hash before signing the complete row.
+- **ARITHION proof-object signing:** signs the original proof-object v2 bytes without parsing or reserializing them. Proof validity remains the responsibility of ARITHION's named proof kernel and independent verifier.
+
+A public-key fingerprint is a lookup identifier, not proof of a real-world identity. The application must obtain and authenticate the sender's public key through a separate trust mechanism.
+
+## Installation
+
+Python 3.11 or later is required.
+
+```bash
+python -m pip install "sirm-security==0.1.0rc1"
+```
+
+The package depends on `cryptography` 50.0.2 through 51.x. ML-KEM and ML-DSA API availability depends on the active cryptographic backend. The `cryptography` project documents support with OpenSSL 3.5 or later and with AWS-LC/BoringSSL backends; an unsupported backend raises `UnsupportedAlgorithm`. Installing the Python package alone does not certify the backend or its deployment.
+
+For tests and development:
+
+```bash
+python -m pip install -e ".[test]"
+python -m pytest -q
+ruff check src tests
+```
+
+## Minimal signed-and-sealed example
+
+```python
+from sirm_security import KEMPrivateKey, SigningKey, open_and_verify, sign_and_seal
+
+sender_signing_key = SigningKey.generate()
+recipient_private_key = KEMPrivateKey.generate()
+
+record = b"exact evidence bytes"
+associated_data = b"application=research;record=42"
+
+envelope = sign_and_seal(
+    sender_signing_key,
+    recipient_private_key.public_key,
+    record,
+    associated_data=associated_data,
+)
+
+received = open_and_verify(
+    recipient_private_key,
+    envelope.to_bytes(),
+    sender_signing_key.public_key,
+    associated_data=associated_data,
+)
+
+assert received == record
+```
+
+In a real deployment, do not trust a sender public key merely because it was passed to this function. Authenticate the key through an approved identity, certificate, provisioning or key-transparency process. Add a unique message identifier and enforce replay policy at the application layer.
+
+See the [user guide](docs/USER_GUIDE.md) for key handling and the audit/proof adapters.
+
+## Mathematical and protocol specification
+
+- [Mathematical foundations](docs/MATHEMATICAL_FOUNDATIONS.md) — KEM correctness, HKDF, authenticated encryption, signature input and parameter sizes.
+- [Protocol specification](docs/PROTOCOL_SPEC.md) — canonical envelope fields, associated-data binding, versioning and integration formats.
+- [Threat model](docs/THREAT_MODEL.md) — covered attacks, assumptions and excluded guarantees.
+- [Key management](docs/KEY_MANAGEMENT.md) — keys, seeds, rotation and operational requirements.
+- [Release readiness](docs/RELEASE_READINESS.md) — tested properties and remaining production gates.
+
+## Security boundaries
+
+SIRM-Security is a cryptographic library and application-envelope implementation. It is **not** a complete secure-channel protocol, TLS replacement, identity provider, certificate authority, HSM, key-management service, VPN or network gateway.
+
+The current release candidate does not provide:
+
+- hardware-backed custody, secure enclaves, key recovery, revocation or managed rotation;
+- sender identity discovery, authorization, tenant isolation or peer authentication;
+- built-in replay detection or forward secrecy for a long-lived recipient decapsulation key;
+- protection after compromise of the endpoint holding a private key;
+- constant-time or side-channel certification of the full Python application;
+- FIPS 140-3 module validation or an independent cryptographic audit.
+
+The signed-and-sealed API authenticates message bytes only after the caller supplies a trusted verification key. The SIRM-Core adapter validates a single entry's self-hash; it does not replace verification of the complete SQLite hash chain. The ARITHION adapter signs bytes; it does not prove that the proof object's premises are true or run its proof kernel.
+
+The threat model and mathematical specification explicitly preserve these limits. A successful test suite demonstrates tested implementation behavior, not a proof of cryptographic security.
+
+## Standards watch
+
+NIST's FIPS 203 publication has a planning note about an issue to be corrected in a future revision. FIPS 204 also has a planning note about minor issues for a future revision. SIRM-Security tracks the standards and errata rather than treating a published FIPS document as frozen forever.
+
+Standards:
+- [NIST FIPS 203 — ML-KEM](https://doi.org/10.6028/NIST.FIPS.203)
+- [NIST FIPS 204 — ML-DSA](https://doi.org/10.6028/NIST.FIPS.204)
+- [NIST SP 800-227 — Recommendations for Key-Encapsulation Mechanisms](https://doi.org/10.6028/NIST.SP.800-227)
+- [RFC 5869 — HKDF](https://www.rfc-editor.org/rfc/rfc5869)
+
+## Licensing
+
+SIRM-Security is distributed under **Business Source License 1.1 (BUSL-1.1)**. It is source-available, not an Open Source license. The current license has `Additional Use Grant: None`; it permits non-production use and does not grant general production-use rights. Production use requires a separate commercial license or other written grant from the licensor. On the stated Change Date, or the fourth anniversary of the first public distribution of a specific version, whichever comes first, the license converts to GPL-2.0-or-later.
+
+See [LICENSE](LICENSE). Do not infer production permission from public visibility or from the ability to install the package.
+
+## Author
+
+**Evgeny Zaprudnov**  
+ORCID: [0009-0007-8052-390X](https://orcid.org/0009-0007-8052-390X)  
+Research programme: [RFT-SIRM](https://github.com/RFT-SIRM)

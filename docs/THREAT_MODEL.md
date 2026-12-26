@@ -1,56 +1,65 @@
 # Threat Model
 
-## Assets
+## 1. Security objectives
 
-- Integrity and origin authentication of signed audit records and proof artifacts.
-- Confidentiality and integrity of application payloads protected with the KEM-based envelope.
-- ML-DSA private signing seeds and ML-KEM private decapsulation seeds.
-- Protocol context, algorithm identifiers, key identifiers, and envelope metadata.
-- Reproducibility of verification decisions.
+SIRM-Security aims to provide:
 
-## Adversaries
+- post-quantum key establishment using ML-KEM-1024;
+- post-quantum origin authentication and integrity using ML-DSA-87;
+- confidentiality and integrity for encrypted application payloads using HKDF-SHA-256 and AES-256-GCM;
+- strict, versioned envelope parsing with no implicit algorithm downgrade;
+- byte-exact signing for SIRM-Core audit rows and ARITHION proof objects.
 
-The implementation assumes an attacker may:
+## 2. Adversary capabilities
 
-- read, replace, truncate, reorder, replay, or inject serialized messages;
-- submit malformed JSON, base64, keys, signatures, KEM ciphertexts, and associated data;
-- substitute a public key or attempt to reuse a signature in another protocol context;
-- observe ciphertexts, KEM ciphertexts, public keys, signatures, and message metadata;
-- trigger repeated verification, encapsulation, and decryption operations.
+The design assumes an attacker may capture, replay, reorder, truncate, replace or inject messages; submit malformed serialized data, keys, KEM ciphertexts, signatures and associated data; substitute public keys; operate a large-scale quantum computer; and cause repeated verification or decapsulation attempts.
 
-The implementation does not assume that a remote peer is trustworthy merely because it can reach an API.
+## 3. Security assumptions
 
-## Security objectives
+The security profile depends on all of the following:
 
-- A signature is accepted only for the exact payload bytes, expected public key, algorithm, and protocol context.
-- An encrypted envelope is accepted only when the KEM-derived key and AES-GCM authentication tag validate for the expected recipient and associated data.
-- Serialized formats have one canonical representation and explicit version and algorithm identifiers.
-- Invalid or substituted data is rejected without returning plaintext.
-- Private-key material is not written to disk by the library.
+- the ML-KEM-1024 and ML-DSA-87 implementations correctly implement their FIPS algorithms;
+- the underlying cryptographic backend and its build are trustworthy and supported;
+- the cryptanalytic assumptions underlying the standardized lattice algorithms remain valid;
+- the operating system and process holding private keys are not compromised;
+- private keys are generated with an adequate platform random source and securely provisioned;
+- callers authenticate public keys before trusting them;
+- applications bind messages to unique records and enforce replay policy;
+- applications use this library only for the versioned protocol it specifies.
 
-## Cryptographic construction
+NIST's published FIPS descriptions characterize ML-KEM and ML-DSA as believed secure against large-scale quantum adversaries. This is a risk assessment, not an unconditional guarantee or a proof about this package.
 
-The initial profile uses ML-DSA-65 (FIPS 204) for signatures and ML-KEM-768 (FIPS 203) for key establishment. The KEM shared secret is expanded with HKDF-SHA-256 and used with AES-256-GCM. The project delegates primitive operations to the maintained `cryptography` package.
+## 4. Covered protocol attacks
 
-The KEM envelope is an application-level construction. Its protocol format and implementation require independent review before production use. It is not a replacement for TLS 1.3, an authenticated key-exchange protocol, or a complete secure-channel design.
+The implementation rejects invalid versions and algorithms, duplicate JSON members, non-canonical envelope encodings, wrong key identifiers, invalid fixed-size fields, payload changes, context substitution, recipient substitution, associated-data substitution, and altered AES-GCM ciphertexts or tags.
 
-## Assumptions
+The SIRM-Core adapter also rejects a row whose schema, request/response digest or self-hash does not match the SIRM-Core schema and canonical serialization.
 
-- The underlying cryptographic implementation and supported platform backend correctly implement the standardized algorithms.
-- The operating system and process that hold a private key are not already compromised.
-- The caller validates the identity and provenance of public keys before trusting them.
-- Applications choose unique, meaningful contexts and correctly supply associated data.
-- Entropy supplied by the platform is suitable for cryptographic key generation and nonces.
+## 5. Out of scope
 
-## Out of scope
+The following are not provided by this release candidate:
 
-- HSM integration, secure enclaves, key backup, revocation, rotation services, certificate authorities, and remote attestation.
-- Authentication of peer identities, authorization, tenancy, rate limiting, API gateway behavior, and network ingress.
-- TLS termination and deployment-specific transport security.
-- Side-channel resistance of the full host application.
-- Availability under denial-of-service attacks.
-- A claim that SU(2), Sierpiński, or other RFT invariants constitute a standardized or independently reviewed post-quantum primitive.
+- a complete authenticated network channel or TLS replacement;
+- sender identity establishment, certificate issuance, trust-anchor management or authorization;
+- replay-cache persistence, sequence coordination or idempotency;
+- forward secrecy for a long-lived recipient decapsulation key;
+- HSM, secure enclave, managed KMS, secure backup, recovery or revocation;
+- multi-tenant isolation, transport ingress, API gateway, TLS termination or rate limiting;
+- encrypted storage at rest or operating-system hardening;
+- protection against memory disclosure or a compromised endpoint;
+- formal verification of the Python implementation or its refinement to a Lean model;
+- FIPS 140-3 validation, CAVP certificate or independent third-party cryptographic evaluation.
 
-## Evidence boundary
+## 6. Harvest-now-decrypt-later and key compromise
 
-Passing tests demonstrates that the implementation satisfies the tested software properties. It does not constitute a cryptographic proof, formal verification of the implementation, certification, or an independent security audit.
+ML-KEM-1024 is selected to provide a standardized post-quantum key-establishment option for data that may be collected today and attacked in the future. If a recipient's long-lived private key is later compromised, previously recorded ciphertexts addressed to that key may become decryptable. This envelope does not provide forward secrecy.
+
+For data whose confidentiality must survive future endpoint compromise, a deployment needs a separately designed ephemeral or ratcheted key-management protocol, strict key rotation and destruction, plus independent review.
+
+## 7. RFT-SIRM experimental research
+
+No security claim is derived from the experimental SU(2), Sierpiński or QPU research projects. Their structures are not used as cryptographic primitives in this profile. They do not provide a post-quantum KEM or signature unless a separate standardized construction and independent cryptanalysis establish that result.
+
+## 8. Evidence boundary
+
+Tests and CI demonstrate only the properties they exercise. CodeQL is static analysis. pip-audit checks published dependency vulnerability data. Neither is a cryptographic proof. Neither constitutes a penetration test, side-channel analysis, source-to-model refinement proof, independent cryptographic audit, or FIPS validation.

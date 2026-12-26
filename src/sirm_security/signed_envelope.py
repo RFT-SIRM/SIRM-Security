@@ -1,4 +1,4 @@
-"""Signed-then-encrypted message composition for confidential, sender-authenticated data."""
+"""Signed-then-encrypted composition for confidential, sender-authenticated data."""
 
 from __future__ import annotations
 
@@ -8,11 +8,7 @@ from typing import Any
 
 from ._encoding import EncodingError, canonical_json_bytes, parse_canonical_json
 from .kem import AuthenticationError, KEMPrivateKey, KEMPublicKey, SealedMessage
-from .signatures import (
-    SignatureEnvelope,
-    SigningKey,
-    VerificationKey,
-)
+from .signatures import SignatureEnvelope, SigningKey, VerificationKey
 
 SIGNED_ENVELOPE_CONTEXT = "sirm-security-signed-envelope-v1"
 SIGNED_ENVELOPE_FORMAT = "sirm-security-signed-payload"
