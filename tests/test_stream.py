@@ -601,7 +601,6 @@ def test_stream_gcm_usage_budget_matches_container_limits() -> None:
     assert aggregate_blocks < 1 << 32
 
 
-
 def test_stream_enforces_plaintext_byte_limit_on_writer_and_reader(monkeypatch) -> None:
     from sirm_security import stream as stream_module
 
@@ -641,14 +640,6 @@ def test_stream_enforces_record_count_limit_on_writer_and_reader(monkeypatch) ->
 
     recipient = KEMPrivateKey.generate()
     sender = SigningKey.generate()
-    one_record = io.BytesIO()
-    encrypt_stream(
-        io.BytesIO(b"x" * 4096),
-        one_record,
-        recipient.public_key,
-        sender,
-        chunk_size=4096,
-    )
     two_records = io.BytesIO()
     encrypt_stream(
         io.BytesIO(b"x" * 8192),
