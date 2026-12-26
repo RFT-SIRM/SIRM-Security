@@ -31,7 +31,7 @@ The category-five designation refers to the NIST parameter-set security category
 
 - **Recipient-bound payload protection:** ML-KEM-1024, HKDF-SHA-256 and AES-256-GCM with authenticated envelope metadata.
 - **Detached digital signatures:** ML-DSA-87 signatures with protocol-domain separation, payload digest and public-key identifier.
-- **Signed-and-sealed messages:** the sender signs the payload; the recipient decrypts it and verifies the sender signature before the API releases the payload.
+- **Signed-and-sealed messages:** the sender signature binds the payload to the recipient key identifier and application associated data; the recipient decrypts and verifies before the API releases the payload.
 - **SIRM-Core audit signing:** validates the actual SIRM-Core ledger row schema, response digest and row hash before signing the complete row.
 - **ARITHION proof-object signing:** signs the original proof-object v2 bytes without parsing or reserializing them. Proof validity remains the responsibility of ARITHION's named proof kernel and independent verifier.
 

@@ -56,8 +56,12 @@ The plaintext inside the outer encrypted envelope is canonical JSON with exactly
 
 - `format`: `sirm-security-signed-payload`;
 - `version`: integer `1`;
+- `recipient_key_id`: SHA-256 identifier of the ML-KEM-1024 recipient key;
+- `associated_data_sha256`: SHA-256 digest of the exact caller-supplied associated data;
 - `payload`: canonical base64 of the original payload bytes;
 - `signature`: the detached ML-DSA-87 signature object.
+
+The ML-DSA signature covers a domain-separated canonical header containing the format, version, recipient key identifier and associated-data digest, followed by the original payload bytes. The receiver recomputes both bindings and rejects a transplanted inner object before returning the payload.
 
 The default signature context is `sirm-security-signed-envelope-v1`. The maximum original payload is 8 MiB and the maximum inner document is 12 MiB.
 

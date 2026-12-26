@@ -31,7 +31,7 @@ NIST's published FIPS descriptions characterize ML-KEM and ML-DSA as believed se
 
 ## 4. Covered protocol attacks
 
-The implementation rejects invalid versions and algorithms, duplicate JSON members, non-canonical envelope encodings, wrong key identifiers, invalid fixed-size fields, payload changes, context substitution, recipient substitution, associated-data substitution, and altered AES-GCM ciphertexts or tags.
+The implementation rejects invalid versions and algorithms, duplicate JSON members, non-canonical envelope encodings, wrong key identifiers, invalid fixed-size fields, payload changes, context substitution, recipient substitution, associated-data substitution, and altered AES-GCM ciphertexts or tags. The signed-and-sealed composition additionally binds the sender signature to the intended recipient key identifier and associated-data digest, preventing an otherwise valid signed inner message from being transplanted into a different recipient or application context.
 
 The SIRM-Core adapter also rejects a row whose schema, request/response digest or self-hash does not match the SIRM-Core schema and canonical serialization.
 

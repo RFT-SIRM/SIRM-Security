@@ -118,12 +118,13 @@ The context prevents signatures created for one application purpose from being s
 
 The signed envelope applies the following composition:
 
-1. Sign the original payload bytes with ML-DSA-87 and the selected protocol context.
-2. Encode the payload and detached signature in a strict, versioned inner document.
-3. Encrypt and authenticate that document for the recipient with ML-KEM-1024, HKDF-SHA-256 and AES-256-GCM.
-4. On receipt, decapsulate and authenticate the outer envelope.
-5. Parse the canonical inner document and verify the sender signature.
-6. Return the application payload only after signature verification succeeds.
+1. Construct a canonical signing input that binds the payload bytes to the recipient public-key identifier and the SHA-256 digest of the associated data.
+2. Sign that bound input with ML-DSA-87 and the selected protocol context.
+3. Encode the payload, recipient binding, associated-data digest and detached signature in a strict, versioned inner document.
+4. Encrypt and authenticate that document for the recipient with ML-KEM-1024, HKDF-SHA-256 and AES-256-GCM.
+5. On receipt, decapsulate and authenticate the outer envelope.
+6. Parse the canonical inner document, check its recipient and associated-data bindings, and verify the sender signature.
+7. Return the application payload only after signature verification succeeds.
 
 This is a signed-then-encrypted application envelope, not a standardized TLS or HPKE ciphersuite. It relies on the caller to authenticate the sender's public key. It does not supply forward secrecy for a long-lived recipient key or anti-replay storage.
 
