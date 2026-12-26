@@ -575,11 +575,11 @@ def test_stream_uses_unique_sequential_nonces_for_all_records(monkeypatch) -> No
 
 def test_stream_gcm_usage_budget_matches_container_limits() -> None:
     from sirm_security.stream import (
+        _RECORD_DOMAIN,
+        _RECORD_HEADER,
         MAX_STREAM_BYTES,
         MAX_STREAM_RECORDS,
         MAX_TRAILER_BYTES,
-        _RECORD_DOMAIN,
-        _RECORD_HEADER,
     )
 
     aad_bytes = len(_RECORD_DOMAIN) + 32 + _RECORD_HEADER.size
