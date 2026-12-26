@@ -11,7 +11,6 @@ import platform
 import statistics
 import tempfile
 import time
-from datetime import datetime, timezone
 from importlib.metadata import version
 from pathlib import Path
 
@@ -117,7 +116,7 @@ def main() -> int:
         dec_median = statistics.median(decryption_times)
         report = {
             "schema_version": 1,
-            "measured_at_utc": datetime.now(timezone.utc).isoformat(),
+            "measured_at_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             "environment": {
                 "platform": platform.platform(),
                 "system": platform.system(),

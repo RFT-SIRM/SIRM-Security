@@ -1,13 +1,13 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
-from pathlib import Path
 
 
-ROOT = Path(__file__).resolve().parents[1]
-SCRIPT = ROOT / "benchmarks" / "benchmark_stream.py"
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+SCRIPT = os.path.join(ROOT, "benchmarks", "benchmark_stream.py")
 
 
 def test_benchmark_emits_machine_readable_verified_result(tmp_path) -> None:
@@ -15,7 +15,7 @@ def test_benchmark_emits_machine_readable_verified_result(tmp_path) -> None:
     result = subprocess.run(
         [
             sys.executable,
-            str(SCRIPT),
+            SCRIPT,
             "--size-mib",
             "1",
             "--chunk-kib",
@@ -30,7 +30,8 @@ def test_benchmark_emits_machine_readable_verified_result(tmp_path) -> None:
         capture_output=True,
         text=True,
     )
-    report = json.loads(report_path.read_text(encoding="utf-8"))
+    with report_path.open(encoding="utf-8") as report_file:
+        report = json.load(report_file)
 
     assert report["schema_version"] == 1
     assert report["parameters"]["plaintext_bytes"] == 1024 * 1024

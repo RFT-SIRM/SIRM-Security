@@ -12,9 +12,9 @@ The benchmark creates a deterministic source file outside the timed section, gen
 
 ## Automated benchmark workflow
 
-The GitHub Actions workflow `Stream performance benchmark` runs three chunk-size configurations (64, 256 and 1024 KiB) on the same runner class. It runs when benchmark implementation or its smoke tests change, and can be started manually with a selected plaintext size and repetition count. The default is 64 MiB and three repetitions. Each job preserves a JSON report and text log as a 30-day Actions artifact. The report records the runner OS/architecture, CPU count, Python and cryptography versions, exact parameters, per-run encryption/decryption times, medians, throughput and the verified plaintext SHA-256 digest.
+The GitHub Actions workflow `Stream performance benchmark` runs three chunk-size configurations (64, 256 and 1024 KiB) sequentially on the same runner instance. It runs when benchmark implementation or its smoke tests change, and can be started manually with a selected plaintext size (1–2048 MiB on hosted runners) and repetition count (1–10). The default is 64 MiB and three repetitions. Each run preserves three JSON reports and text logs in one 30-day Actions artifact. The report records the runner OS/architecture, CPU count, Python and cryptography versions, exact parameters, per-run encryption/decryption times, medians, throughput and the verified plaintext SHA-256 digest.
 
-Hosted-runner measurements are useful for comparing these configurations within the same run. They are not a performance guarantee and must not be substituted for measurements on the deployment hardware, storage and cryptographic backend.
+Sequential measurements share one runner instance, although repeated reads may be served from the operating-system page cache; the benchmark does not flush disk caches or claim cold-storage throughput. Hosted-runner measurements are useful for comparing configurations under one environment. They are not a performance guarantee and must not be substituted for measurements on the deployment hardware, storage and cryptographic backend.
 
 ## Measurements
 

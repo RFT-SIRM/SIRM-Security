@@ -10,12 +10,12 @@ on:
   workflow_dispatch:
     inputs:
       size_mib:
-        description: "Plaintext size per chunk-size run (MiB; maximum 32768)"
+        description: "Plaintext size per chunk-size run (MiB; maximum 2048 on hosted runner)"
         required: true
         default: "64"
         type: string
       repeats:
-        description: "Number of complete encrypt/decrypt repetitions"
+        description: "Number of complete encrypt/decrypt repetitions (maximum 10)"
         required: true
         default: "3"
         type: string
@@ -25,13 +25,9 @@ permissions:
 
 jobs:
   benchmark:
-    name: Python 3.13 / chunk ${{ matrix.chunk_kib }} KiB
+    name: Python 3.13 / 64-256-1024 KiB comparison (single runner)
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        chunk_kib: [64, 256, 1024]
     steps:
       - name: Check out source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -44,24 +40,35 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install .
-      - name: Run benchmark and save JSON result
+      - name: Run all chunk-size benchmarks sequentially on this runner
         shell: bash
         env:
           SIZE_MIB: ${{ inputs.size_mib || '64' }}
           REPEATS: ${{ inputs.repeats || '3' }}
-          CHUNK_KIB: ${{ matrix.chunk_kib }}
         run: |
+          set -euo pipefail
+          if ! [[ "$SIZE_MIB" =~ ^[1-9][0-9]*$ ]] || (( SIZE_MIB > 2048 )); then
+            echo "size_mib must be an integer from 1 through 2048 on hosted runners" >&2
+            exit 2
+          fi
+          if ! [[ "$REPEATS" =~ ^[1-9][0-9]*$ ]] || (( REPEATS > 10 )); then
+            echo "repeats must be an integer from 1 through 10" >&2
+            exit 2
+          fi
           mkdir -p benchmark-results
-          python benchmarks/benchmark_stream.py \
-            --size-mib "$SIZE_MIB" \
-            --chunk-kib "$CHUNK_KIB" \
-            --repeats "$REPEATS" \
-            --json-output "benchmark-results/chunk-$CHUNK_KIB.json" \
-            | tee "benchmark-results/chunk-$CHUNK_KIB.log"
+          for CHUNK_KIB in 64 256 1024; do
+            echo "=== chunk size: $CHUNK_KIB KiB ==="
+            python benchmarks/benchmark_stream.py \
+              --size-mib "$SIZE_MIB" \
+              --chunk-kib "$CHUNK_KIB" \
+              --repeats "$REPEATS" \
+              --json-output "benchmark-results/chunk-$CHUNK_KIB.json" \
+              | tee "benchmark-results/chunk-$CHUNK_KIB.log"
+          done
       - name: Upload benchmark result
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: sirm-stream-benchmark-${{ github.run_id }}-chunk-${{ matrix.chunk_kib }}
+          name: sirm-stream-benchmark-${{ github.run_id }}
           path: benchmark-results/
           if-no-files-found: error
           retention-days: 30
