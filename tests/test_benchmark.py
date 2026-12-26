@@ -2,10 +2,8 @@ from __future__ import annotations
 
 import json
 import os
-
 from subprocess import run
 from sys import executable, version
-
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 SCRIPT = os.path.join(ROOT, "benchmarks", "benchmark_stream.py")
