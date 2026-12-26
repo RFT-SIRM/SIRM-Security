@@ -172,7 +172,7 @@ class VerificationKey:
     @classmethod
     def from_bytes(cls, data: bytes) -> VerificationKey:
         if not isinstance(data, bytes) or len(data) != _PUBLIC_KEY_BYTES:
-            raise SignatureError("ML-DSA-87 public key must be exactly 1952 bytes")
+            raise SignatureError("ML-DSA-87 public key must be exactly 2592 bytes")
         try:
             return cls(MLDSA87PublicKey.from_public_bytes(data))
         except (ValueError, UnsupportedAlgorithm) as exc:

@@ -15,6 +15,16 @@ from sirm_security.kem import (
 )
 
 
+def test_mlkem1024_uses_category_five_parameter_sizes() -> None:
+    recipient = KEMPrivateKey.generate()
+    encapsulation = recipient.public_key.encapsulate()
+
+    assert len(recipient.public_key.public_bytes()) == 1568
+    assert len(recipient.export_seed_bytes()) == 64
+    assert len(encapsulation.ciphertext) == 1568
+    assert len(recipient.decapsulate(encapsulation.ciphertext)) == 32
+
+
 def test_mlkem_encapsulation_and_hkdf_agree() -> None:
     recipient = KEMPrivateKey.generate()
     encapsulation = recipient.public_key.encapsulate()

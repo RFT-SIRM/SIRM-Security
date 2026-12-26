@@ -71,7 +71,7 @@ def _audit_entry_bytes(entry: Mapping[str, Any]) -> bytes:
         raise IntegrationError("audit entry trace must be an array")
     if not isinstance(value["response"], dict):
         raise IntegrationError("audit entry response must be an object")
-    if value["request"] is not None and not isinstance(value["request"], (dict, list, str, int, bool)):
+    if value["request"] is not None and not isinstance(value["request"], (dict, list, str, int, float, bool)):
         raise IntegrationError("audit entry request must be JSON data or null")
 
     request_hash = _require_digest(value["request_sha256"], "request_sha256")
