@@ -4,7 +4,6 @@ import json
 import os
 import re
 
-
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 
 
