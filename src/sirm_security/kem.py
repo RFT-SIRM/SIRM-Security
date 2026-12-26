@@ -130,7 +130,7 @@ class SealedMessage:
     version: int = ENVELOPE_VERSION
 
     def __post_init__(self) -> None:
-        if self.version != ENVELOPE_VERSION or isinstance(self.version, bool):
+        if type(self.version) is not int or self.version != ENVELOPE_VERSION:
             raise KEMError("unsupported envelope version")
         if self.algorithm != ENVELOPE_ALGORITHM:
             raise KEMError("unsupported envelope algorithm")

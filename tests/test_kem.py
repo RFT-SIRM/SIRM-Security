@@ -93,6 +93,16 @@ def test_kem_public_key_and_seed_round_trip() -> None:
     assert restored.open(envelope) == b"imported public key"
 
 
+def test_kem_envelope_rejects_non_integer_versions() -> None:
+    recipient = KEMPrivateKey.generate()
+    envelope = recipient.public_key.seal(b"version check")
+
+    with pytest.raises(KEMError):
+        replace(envelope, version=1.0)
+    with pytest.raises(KEMError):
+        replace(envelope, version=True)
+
+
 def test_kem_rejects_invalid_key_sizes_and_ciphertext_size() -> None:
     with pytest.raises(KEMError):
         KEMPublicKey.from_bytes(b"short")
