@@ -18,6 +18,7 @@ from cryptography.hazmat.primitives.asymmetric.mlkem import (
 )
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
+
 from ._encoding import EncodingError, canonical_json_bytes, parse_canonical_json
 
 KEM_ALGORITHM = "ML-KEM-768"
