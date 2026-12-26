@@ -5,6 +5,7 @@ import json
 
 import pytest
 
+from sirm_security._encoding import canonical_json_bytes
 from sirm_security import (
     SigningKey,
     sign_arithion_proof_object,
@@ -13,7 +14,6 @@ from sirm_security import (
     verify_sirm_audit_entry,
 )
 from sirm_security.integrations import IntegrationError
-from sirm_security._encoding import canonical_json_bytes
 
 
 def _digest(value: object) -> str:

@@ -9,7 +9,6 @@ from typing import Any
 from ._encoding import EncodingError, canonical_json_bytes, parse_canonical_json
 from .kem import AuthenticationError, KEMPrivateKey, KEMPublicKey, SealedMessage
 from .signatures import (
-    DEFAULT_SIGNATURE_CONTEXT,
     SignatureEnvelope,
     SigningKey,
     VerificationKey,
@@ -27,7 +26,9 @@ def _b64encode(value: bytes) -> str:
 
 
 def _b64decode_payload(value: Any) -> bytes:
-    if not isinstance(value, str) or len(value) > (MAX_SIGNED_PAYLOAD_BYTES * 4 // 3 + 8):
+    if not isinstance(value, str) or len(value) > (
+        MAX_SIGNED_PAYLOAD_BYTES * 4 // 3 + 8
+    ):
         raise AuthenticationError("signed message authentication failed")
     try:
         decoded = base64.b64decode(value.encode("ascii"), validate=True)

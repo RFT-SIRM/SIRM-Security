@@ -63,7 +63,10 @@ def _audit_entry_bytes(entry: Mapping[str, Any]) -> bytes:
     for field in ("created_at_utc", "run_id", "operation", "outcome"):
         if not isinstance(value[field], str) or not value[field]:
             raise IntegrationError(f"audit entry {field} must be a non-empty string")
-    if value["evidence_label"] is not None and not isinstance(value["evidence_label"], str):
+    if value["evidence_label"] is not None and not isinstance(
+        value["evidence_label"],
+        str,
+    ):
         raise IntegrationError("audit entry evidence_label must be text or null")
     if not isinstance(value["engine"], dict):
         raise IntegrationError("audit entry engine must be an object")
@@ -71,12 +74,15 @@ def _audit_entry_bytes(entry: Mapping[str, Any]) -> bytes:
         raise IntegrationError("audit entry trace must be an array")
     if not isinstance(value["response"], dict):
         raise IntegrationError("audit entry response must be an object")
-    if value["request"] is not None and not isinstance(value["request"], (dict, list, str, int, float, bool)):
+    if value["request"] is not None and not isinstance(
+        value["request"],
+        (dict, list, str, int, float, bool),
+    ):
         raise IntegrationError("audit entry request must be JSON data or null")
 
     request_hash = _require_digest(value["request_sha256"], "request_sha256")
     response_hash = _require_digest(value["response_sha256"], "response_sha256")
-    previous_hash = _require_digest(value["previous_hash"], "previous_hash")
+    _require_digest(value["previous_hash"], "previous_hash")
     entry_hash = _require_digest(value["entry_hash"], "entry_hash")
 
     try:
