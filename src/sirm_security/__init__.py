@@ -9,9 +9,9 @@ from .integrations import (
     verify_sirm_audit_entry,
 )
 from .kem import (
-    AuthenticationError,
     ENVELOPE_ALGORITHM,
     KEM_ALGORITHM,
+    AuthenticationError,
     KEMEncapsulation,
     KEMError,
     KEMPrivateKey,
@@ -21,8 +21,8 @@ from .kem import (
 )
 from .signatures import (
     SIGNATURE_ALGORITHM,
-    SignatureError,
     SignatureEnvelope,
+    SignatureError,
     SigningKey,
     VerificationKey,
 )
