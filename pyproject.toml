@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sirm-security"
+version = "0.1.0.dev0"
+description = "Post-quantum signatures and KEM-based payload protection for the RFT-SIRM ecosystem"
+readme = "README.md"
+license = "BUSL-1.1"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+authors = [{ name = "Evgeny Zaprudnov" }]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
+  "Topic :: Security :: Cryptography",
+]
+dependencies = [
+  "cryptography>=50.0.2,<52",
+]
+
+[project.optional-dependencies]
+test = [
+  "pytest>=8.0,<10",
+  "ruff>=0.11,<1",
+]
+
+[project.urls]
+Repository = "https://github.com/RFT-SIRM/SIRM-Security"
+Issues = "https://github.com/RFT-SIRM/SIRM-Security/issues"
+Security = "https://github.com/RFT-SIRM/SIRM-Security/security"
+License = "https://github.com/RFT-SIRM/SIRM-Security/blob/main/LICENSE"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
