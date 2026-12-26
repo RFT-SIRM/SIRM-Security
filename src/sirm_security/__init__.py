@@ -13,15 +13,15 @@ from .kem import (
     ENVELOPE_ALGORITHM,
     KEM_ALGORITHM,
     KEMEncapsulation,
+    KEMError,
     KEMPrivateKey,
     KEMPublicKey,
-    KEMError,
     SealedMessage,
     derive_key,
 )
 from .signatures import (
-    SignatureError,
     SIGNATURE_ALGORITHM,
+    SignatureError,
     SignatureEnvelope,
     SigningKey,
     VerificationKey,

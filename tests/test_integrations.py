@@ -1,11 +1,9 @@
 from __future__ import annotations
 
 import hashlib
-import json
 
 import pytest
 
-from sirm_security._encoding import canonical_json_bytes
 from sirm_security import (
     SigningKey,
     sign_arithion_proof_object,
@@ -13,6 +11,7 @@ from sirm_security import (
     verify_arithion_proof_object,
     verify_sirm_audit_entry,
 )
+from sirm_security._encoding import canonical_json_bytes
 from sirm_security.integrations import IntegrationError
 
 
