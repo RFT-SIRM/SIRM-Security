@@ -64,3 +64,10 @@ def test_stream_documentation_keeps_archival_and_media_scopes_separate() -> None
     assert "not a live packet protocol" in container_spec
     assert "does not currently deliver real-time media" in media_spec
     assert "Do not packetize SIRM Stream Container records onto UDP" in architecture
+
+def test_readme_documents_source_install_for_current_candidate() -> None:
+    readme = _read("README.md")
+
+    assert "git clone https://github.com/RFT-SIRM/SIRM-Security.git" in readme
+    assert "python -m pip install ." in readme
+    assert "sirm-security==0.1.0rc2" not in readme

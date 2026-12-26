@@ -40,11 +40,15 @@ A public-key fingerprint is a lookup identifier, not proof of a real-world ident
 
 ## Installation
 
-Python 3.11 or later is required.
+Python 3.11 or later is required. For the current release candidate, install from the repository checkout:
 
 ```bash
-python -m pip install "sirm-security==0.1.0rc2"
+git clone https://github.com/RFT-SIRM/SIRM-Security.git
+cd SIRM-Security
+python -m pip install .
 ```
+
+For a reproducible installation, check out the exact commit associated with the release candidate before installing.
 
 The package depends on `cryptography` 50.0.2 through 51.x. ML-KEM and ML-DSA API availability depends on the active cryptographic backend. The `cryptography` project documents support with OpenSSL 3.5 or later and with AWS-LC/BoringSSL backends. SIRM-Security wraps unsupported-backend failures as `KEMError` or `SignatureError`; it does not substitute a weaker algorithm. Installing the Python package alone does not certify the backend or its deployment.
 

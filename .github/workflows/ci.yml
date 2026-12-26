@@ -60,6 +60,17 @@ jobs:
         run: |
           python -m pip install --force-reinstall --no-deps dist/*.whl
           python -m pytest -q
+      - name: Generate distribution checksums
+        run: |
+          cd dist
+          sha256sum *.tar.gz *.whl > SHA256SUMS
+      - name: Retain verified release-candidate distributions
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sirm-security-dist-${{ github.sha }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
 
   minimum-cryptography:
     name: Minimum cryptography 50.0.2 / Python 3.13
