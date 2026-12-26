@@ -1,9 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="151" height="31" viewBox="0 0 151 31">
-  <title>CRYPTOGRAPHIC LAYER — POST-QUANTUM</title>
-  <rect x="0.5" y="0.5" width="150" height="30" rx="6" fill="#0B1220" stroke="#334155"/>
-  <rect x="1" y="1" width="4" height="29" rx="2" fill="#22D3EE"/>
-  <rect x="9" y="5" width="39" height="21" rx="4" fill="#172337"/>
-  <text x="28.5" y="18.2" text-anchor="middle" fill="#22D3EE" font-family="Arial,Helvetica,sans-serif" font-size="6.6" font-weight="700">PQC</text>
-  <text x="54" y="13.3" fill="#F8FAFC" font-family="Arial,Helvetica,sans-serif" font-size="8.2" font-weight="700">CRYPTOGRAPHIC LAYER</text>
-  <text x="54" y="22.7" fill="#94A3B8" font-family="Arial,Helvetica,sans-serif" font-size="6.5" font-weight="600">POST-QUANTUM</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="168" height="34" viewBox="0 0 168 34" role="img" aria-label="CRYPTOGRAPHIC LAYER — POST-QUANTUM">
+<defs>
+  <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4ED7C6"/><stop offset="0.52" stop-color="#EDF6FF" stop-opacity="0.78"/><stop offset="1" stop-color="#4ED7C6"/></linearGradient>
+  <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1A3157"/><stop offset="1" stop-color="#0D1932"/></linearGradient>
+</defs>
+<path d="M11 1.3H157L166.7 10V24L157 32.7H11L1.3 24V10Z" fill="none" stroke="#4ED7C6" stroke-width="4.2" stroke-opacity=".13"/>
+<path d="M11 1.3H157L166.7 10V24L157 32.7H11L1.3 24V10Z" fill="url(#panel)" stroke="url(#rim)" stroke-width="1.4"/>
+<path d="M12 3.2H156L164.2 10.4" fill="none" stroke="#FFFFFF" stroke-opacity=".16" stroke-width=".8"/>
+<path d="M2.8 10.5V23.4L11.4 31" fill="none" stroke="#4ED7C6" stroke-opacity=".48" stroke-width=".8"/>
+<path d="M5 11v12" stroke="#4ED7C6" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="16" cy="17" r="5.5" fill="#4ED7C6" fill-opacity=".13" stroke="#4ED7C6" stroke-opacity=".72" stroke-width=".7"/>
+<g fill="none" stroke="#4ED7C6" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"><path d="M16 11.2l4.2 1.5v3.1c0 2.5-1.7 4.4-4.2 5.6-2.5-1.2-4.2-3.1-4.2-5.6v-3.1z"/><path d="M13.9 16.6l1.5 1.5 2.8-3.1"/></g>
+<text x="27" y="13" font-family="Arial,Helvetica,sans-serif" font-size="6.25" font-weight="700" letter-spacing=".72" fill="#4ED7C6">CRYPTOGRAPHIC LAYER</text>
+<text x="27" y="25.8" font-family="Arial,Helvetica,sans-serif" font-size="8.9" font-weight="700" letter-spacing=".04" fill="#F4F7FF">POST-QUANTUM</text>
+<rect x="132.2" y="5.2" width="22" height="7.8" rx="3.9" fill="#4ED7C6" fill-opacity=".12" stroke="#4ED7C6" stroke-opacity=".65" stroke-width=".55"/>
+<text x="143.2" y="10.55" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="4.05" font-weight="700" letter-spacing=".12" fill="#4ED7C6">PQC</text>
+<path d="M157 8.2h7.5v7.5M164.5 8.2l-7 7" fill="none" stroke="#4ED7C6" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="161.5" cy="25.6" r="1.15" fill="#4ED7C6" fill-opacity=".85"/>
+<path d="M151 28.5h6" stroke="#4ED7C6" stroke-opacity=".46" stroke-width=".8" stroke-linecap="round"/>
 </svg>
