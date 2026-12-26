@@ -9,6 +9,9 @@ All notable changes to SIRM-Security are recorded here.
 - Add stream round-trip, empty-stream, short-I/O, tampering, replay/order, truncation, trailing-data and large-payload tests.
 - Add atomic file helpers that quarantine plaintext until full-stream verification succeeds and preserve existing destinations by default.
 - Add Hypothesis property tests for arbitrary payload round trips and arbitrary single-bit corruption, plus release-metadata and README-link consistency tests.
+- Add Atheris coverage-guided fuzzing for the stream record parser, with a dedicated scheduled/manual workflow and retained corpus/crash artifacts.
+- Add Hypothesis checks for arbitrary short headers and truncation points, and a 64-MiB file round trip with incremental digest verification.
+- Document the deterministic 96-bit GCM IV invocation limits and a conservative per-container GHASH block budget; constrain the benchmark size to the 32-GiB format limit.
 - Expand CI to test the installed wheel, audit third-party dependencies without attempting to look up the unpublished local package, and test Python 3.13 on macOS and Windows.
 - Pin checkout and Python setup actions to verified immutable commit SHAs; Dependabot continues to manage action updates.
 - Document the distinction between ordered archival streams and real-time media protocols, with SFrame, SRTP, MLS and hybrid TLS integration boundaries.

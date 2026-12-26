@@ -75,3 +75,54 @@ def test_stream_rejects_arbitrary_single_bit_mutations(payload: bytes, data) -> 
             sender.public_key,
             associated_data=b"property-test=mutation",
         )
+
+
+def test_parser_rejects_arbitrary_short_headers() -> None:
+    recipient = KEMPrivateKey.generate()
+    sender = SigningKey.generate()
+
+    @given(prefix=st.binary(max_size=1600))
+    @settings(max_examples=32, deadline=None)
+    def check(prefix: bytes) -> None:
+        with pytest.raises(StreamError):
+            decrypt_stream(
+                io.BytesIO(prefix),
+                io.BytesIO(),
+                recipient,
+                sender.public_key,
+            )
+
+    check()
+
+
+def test_parser_rejects_arbitrary_truncation_points() -> None:
+    recipient = KEMPrivateKey.generate()
+    sender = SigningKey.generate()
+
+    @given(
+        payload=st.binary(max_size=32 * 1024),
+        data=st.data(),
+    )
+    @settings(max_examples=8, deadline=None)
+    def check(payload: bytes, data) -> None:
+        encrypted = io.BytesIO()
+        encrypt_stream(
+            io.BytesIO(payload),
+            encrypted,
+            recipient.public_key,
+            sender,
+            associated_data=b"property-test=truncation",
+            chunk_size=4096,
+        )
+        wire = encrypted.getvalue()
+        cut = data.draw(st.integers(min_value=0, max_value=len(wire) - 1))
+        with pytest.raises(StreamError):
+            decrypt_stream(
+                io.BytesIO(wire[:cut]),
+                io.BytesIO(),
+                recipient,
+                sender.public_key,
+                associated_data=b"property-test=truncation",
+            )
+
+    check()

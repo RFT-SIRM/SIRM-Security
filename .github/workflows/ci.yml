@@ -51,7 +51,7 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -e ".[test]" build pip-audit
       - name: Lint
-        run: ruff check src tests benchmarks
+        run: ruff check src tests benchmarks fuzz
       - name: Build source and wheel distributions
         run: python -m build
       - name: Audit third-party dependencies

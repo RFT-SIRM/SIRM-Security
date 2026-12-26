@@ -18,3 +18,6 @@ venv/
 *.seed
 *.sqlite3
 .DS_Store
+
+fuzz/corpus/
+fuzz/artifacts/

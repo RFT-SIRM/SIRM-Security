@@ -1,0 +1,87 @@
+name: Stream parser fuzzing
+
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - ".github/workflows/fuzz.yml"
+      - "fuzz/**"
+      - "src/sirm_security/stream.py"
+      - "tests/test_stream*.py"
+      - "pyproject.toml"
+  pull_request:
+    branches: ["**"]
+    paths:
+      - ".github/workflows/fuzz.yml"
+      - "fuzz/**"
+      - "src/sirm_security/stream.py"
+      - "tests/test_stream*.py"
+      - "pyproject.toml"
+  workflow_dispatch:
+  schedule:
+    - cron: "41 5 * * 0"
+
+permissions:
+  contents: read
+
+jobs:
+  fuzz:
+    name: Atheris / Python 3.13
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+          cache: pip
+      - name: Install package and fuzzing dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[fuzz]" pip-audit
+      - name: Audit resolved fuzzer and runtime dependencies
+        run: |
+          python - <<'PY'
+          import subprocess
+          import sys
+          from pathlib import Path
+
+          frozen = subprocess.check_output(
+              [sys.executable, "-m", "pip", "freeze"],
+              text=True,
+          ).splitlines()
+          requirements = [
+              line
+              for line in frozen
+              if line.strip()
+              and not line.startswith(("-e ", "#"))
+              and not line.lower().startswith("sirm-security ")
+          ]
+          Path("/tmp/sirm-fuzz-requirements.txt").write_text(
+              "\n".join(requirements) + "\n",
+              encoding="utf-8",
+          )
+          PY
+          pip-audit --requirement /tmp/sirm-fuzz-requirements.txt --strict
+      - name: Run coverage-guided parser fuzzing
+        run: |
+          mkdir -p fuzz/corpus fuzz/artifacts
+          python fuzz/fuzz_stream_records.py \
+            -max_total_time=240 \
+            -max_len=1048576 \
+            -timeout=5 \
+            -rss_limit_mb=2048 \
+            -artifact_prefix=fuzz/artifacts/ \
+            fuzz/corpus
+      - name: Preserve fuzz corpus and crash artifacts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: sirm-stream-fuzz-${{ github.run_id }}
+          path: |
+            fuzz/corpus/
+            fuzz/artifacts/
+          if-no-files-found: ignore
+          retention-days: 14

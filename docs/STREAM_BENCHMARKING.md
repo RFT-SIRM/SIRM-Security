@@ -8,7 +8,7 @@ The repository includes a reproducible end-to-end file benchmark. After installi
 
     python benchmarks/benchmark_stream.py --size-mib 1024 --chunk-kib 256 --repeats 3
 
-The benchmark creates a deterministic source file outside the timed section, generates one recipient/signing key pair, then measures complete file encryption and decryption, including KEM encapsulation, ML-DSA signatures, hashing, AEAD, framing, filesystem I/O, fsync, and atomic publication. It verifies the decrypted SHA-256 digest on every repetition. Run it on the target hardware and storage system; do not compare measurements from materially different backends as if they were equivalent.
+The benchmark creates a deterministic source file outside the timed section, generates one recipient/signing key pair, then measures complete file encryption and decryption, including KEM encapsulation, ML-DSA signatures, hashing, AEAD, framing, filesystem I/O, fsync, and atomic publication. It verifies the decrypted SHA-256 digest on every repetition. The maximum accepted input is 32 GiB, matching the container format limit. Run it on the target hardware and storage system; do not compare measurements from materially different backends as if they were equivalent.
 
 ## Measurements
 

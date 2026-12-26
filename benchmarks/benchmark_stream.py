@@ -50,6 +50,8 @@ def main() -> int:
     chunk_size = args.chunk_kib * 1024
     if not 4 * 1024 <= chunk_size <= 1024 * 1024:
         parser.error("--chunk-kib must be between 4 and 1024")
+    if args.size_mib > 32 * 1024:
+        parser.error("--size-mib cannot exceed the 32-GiB container limit")
     size_bytes = args.size_mib * 1024 * 1024
 
     with tempfile.TemporaryDirectory(prefix="sirm-stream-bench-") as temp_dir:
@@ -102,7 +104,7 @@ def main() -> int:
         mib = size_bytes / (1024 * 1024)
         enc_median = statistics.median(encryption_times)
         dec_median = statistics.median(decryption_times)
-        print(f"Python key setup:       {key_setup_seconds:.3f} s")
+        print(f"KEM/ML-DSA key setup:    {key_setup_seconds:.3f} s")
         print(f"Plaintext size:         {args.size_mib} MiB")
         print(f"Chunk size:             {args.chunk_kib} KiB")
         print(f"Encrypted size:         {encrypted_bytes / (1024 * 1024):.2f} MiB")

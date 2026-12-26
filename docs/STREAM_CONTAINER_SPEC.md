@@ -18,9 +18,15 @@ One fresh ML-KEM encapsulation and one fresh 32-byte HKDF salt create a key scop
 
     nonce = nonce_prefix || uint64_be(sequence_number)
 
-This is the deterministic 96-bit IV construction described in NIST SP 800-38D, Section 8.2.1: the fixed field identifies the single key context, and the invocation field identifies each AEAD invocation. The data records begin at sequence zero; the authenticated final record uses the next sequence number. The implementation creates a new KEM-derived key for every container and never resumes a partially written container. A retry starts with a new encapsulation, salt, stream identifier and nonce prefix. No nonce is reused under a key.
+The IV construction is the 96-bit deterministic construction in NIST SP 800-38D, Sections 8.2.1 and 8.3. The fixed field is the 32-bit nonce prefix selected once for this container/key context; the invocation field is the 64-bit big-endian record counter. One derived key is scoped to exactly one container and one fixed-field context. The writer never resumes a partially written container. It never allows more than 2^23 data records, so the counter is used for at most 2^23 + 1 distinct invocations, including the final manifest. This is below the 2^64 distinct-invocation limit implied by the 64-bit invocation field. The separate 2^32 invocation requirement in SP 800-38D Section 8.3 applies to RBG-based IV constructions and deterministic IVs whose length is not 96 bits; it does not apply to an implementation that exclusively uses deterministic 96-bit IVs.
 
-The writer uses a 32-GiB maximum plaintext size per derived key, 4-KiB to 1-MiB records, and a maximum of 2^23 data records. Therefore the maximum number of AES-GCM invocations for one container is 2^23 + 1, including the final manifest record. The per-record limit is far below the GCM per-invocation plaintext bound. These are implementation limits, not a universal security theorem or a substitute for cryptographic review. NIST SP 800-38D is under revision; the implementation must be reassessed when its successor is finalized.
+The container also caps total plaintext at 32 GiB (2^31 AES blocks). Each record's authenticated data is 76 bytes: the 31-byte record domain, 32-byte signed-header digest and 13-byte record header. A conservative aggregate bound is:
+
+    2^31 + 2^23 + 5(2^23 + 1) + (2^23 + 1) + 2^10
+
+The terms are, respectively, total plaintext/ciphertext blocks, worst-case per-record ciphertext padding, AAD blocks (five per invocation for the 76-byte AAD), one GCM length block per invocation, and the maximum 16-KiB final trailer. This is below 2^32 GHASH input blocks per derived key. The calculation deliberately overcounts some framing terms and is a project-specific budget, not a general security theorem. The limit is intentionally stricter than the 2^64 total plaintext-and-AAD block limit described as reasonable in Appendix B. The record plaintext limit is also far below GCM's per-invocation plaintext bound in Section 5.2.1.1.
+
+NIST SP 800-38D remains the current final publication. NIST's second pre-draft call for comments on Revision 1 was published on 1 June 2026, with comments closing on 31 July 2026; NIST stated that an initial draft was not yet available at that stage. The implementation must be reassessed when the revised publication is issued.
 
 ## Header
 

@@ -486,3 +486,87 @@ def test_encrypt_file_failure_never_publishes_partial_output(tmp_path, monkeypat
 
     assert destination.read_bytes() == b"preserve existing"
     assert list(tmp_path.glob(".existing.sirm.*.partial")) == []
+
+
+def test_file_api_round_trip_64_mib_with_incremental_digest(tmp_path) -> None:
+    import hashlib
+
+    from sirm_security import decrypt_file, encrypt_file
+
+    source = tmp_path / "large-source.bin"
+    encrypted = tmp_path / "large-source.sirm"
+    restored = tmp_path / "large-restored.bin"
+    block = hashlib.shake_256(b"SIRM Stream Container 64-MiB soak fixture").digest(
+        1024 * 1024
+    )
+    expected = hashlib.sha256()
+    with source.open("wb") as output:
+        for _ in range(64):
+            output.write(block)
+            expected.update(block)
+
+    recipient = KEMPrivateKey.generate()
+    sender = SigningKey.generate()
+    encrypted_summary = encrypt_file(
+        source,
+        encrypted,
+        recipient.public_key,
+        sender,
+        associated_data=b"soak-profile=64-mib",
+        chunk_size=256 * 1024,
+    )
+    decrypted_summary = decrypt_file(
+        encrypted,
+        restored,
+        recipient,
+        sender.public_key,
+        associated_data=b"soak-profile=64-mib",
+    )
+
+    actual = hashlib.sha256()
+    with restored.open("rb") as input_stream:
+        while chunk := input_stream.read(1024 * 1024):
+            actual.update(chunk)
+
+    assert source.stat().st_size == 64 * 1024 * 1024
+    assert restored.stat().st_size == source.stat().st_size
+    assert actual.digest() == expected.digest()
+    assert encrypted_summary == decrypted_summary
+    assert decrypted_summary.plaintext_sha256 == expected.hexdigest()
+
+
+def test_stream_uses_unique_sequential_nonces_for_all_records(monkeypatch) -> None:
+    from sirm_security import stream as stream_module
+
+    real_aesgcm = stream_module.AESGCM
+    observed: list[bytes] = []
+
+    class RecordingAESGCM:
+        def __init__(self, key: bytes) -> None:
+            self._delegate = real_aesgcm(key)
+
+        def encrypt(self, nonce: bytes, data: bytes, associated_data: bytes) -> bytes:
+            observed.append(nonce)
+            return self._delegate.encrypt(nonce, data, associated_data)
+
+        def decrypt(self, nonce: bytes, data: bytes, associated_data: bytes) -> bytes:
+            return self._delegate.decrypt(nonce, data, associated_data)
+
+    monkeypatch.setattr(stream_module, "AESGCM", RecordingAESGCM)
+    recipient = KEMPrivateKey.generate()
+    sender = SigningKey.generate()
+    output = io.BytesIO()
+
+    encrypt_stream(
+        io.BytesIO(b"N" * 9000),
+        output,
+        recipient.public_key,
+        sender,
+        chunk_size=4096,
+    )
+
+    assert len(observed) == 4
+    assert len(set(observed)) == len(observed)
+    assert all(len(nonce) == 12 for nonce in observed)
+    assert len({nonce[:4] for nonce in observed}) == 1
+    assert [int.from_bytes(nonce[4:], "big") for nonce in observed] == [0, 1, 2, 3]

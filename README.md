@@ -121,7 +121,7 @@ The current container limit is 32 GiB per independently encapsulated stream. Dec
 
 For live media, the intended integration is SFrame (RFC 9605) and/or SRTP (RFC 7714), with a separately reviewed key-management layer. For group key evolution, use a conforming MLS implementation (RFC 9420). SIRM-Security does not yet implement WebRTC, SFrame, SRTP or MLS.
 
-See [Stream Container v1](docs/STREAM_CONTAINER_SPEC.md), [Streaming architecture](docs/STREAMING_ARCHITECTURE.md), [Real-time media profile](docs/REALTIME_MEDIA.md), and [Benchmarking plan](docs/STREAM_BENCHMARKING.md). The reproducible benchmark is available at `benchmarks/benchmark_stream.py`.
+See [Stream Container v1](docs/STREAM_CONTAINER_SPEC.md), [Streaming architecture](docs/STREAMING_ARCHITECTURE.md), [Real-time media profile](docs/REALTIME_MEDIA.md), [Fuzzing guide](docs/FUZZING.md), and [Benchmarking plan](docs/STREAM_BENCHMARKING.md). The reproducible benchmark is available at `benchmarks/benchmark_stream.py`.
 
 ## Security boundaries
 
