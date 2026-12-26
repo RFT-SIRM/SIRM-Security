@@ -5,9 +5,14 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import json
+import os
+import platform
 import statistics
 import tempfile
 import time
+from datetime import datetime, timezone
+from importlib.metadata import version
 from pathlib import Path
 
 from sirm_security import (
@@ -45,6 +50,11 @@ def main() -> int:
     parser.add_argument("--size-mib", type=_positive_int, default=256)
     parser.add_argument("--chunk-kib", type=_positive_int, default=256)
     parser.add_argument("--repeats", type=_positive_int, default=3)
+    parser.add_argument(
+        "--json-output",
+        type=Path,
+        help="Optional path for a machine-readable JSON result.",
+    )
     args = parser.parse_args()
 
     chunk_size = args.chunk_kib * 1024
@@ -53,6 +63,7 @@ def main() -> int:
     if args.size_mib > 32 * 1024:
         parser.error("--size-mib cannot exceed the 32-GiB container limit")
     size_bytes = args.size_mib * 1024 * 1024
+    associated_data = b"benchmark=sirm-stream-v1"
 
     with tempfile.TemporaryDirectory(prefix="sirm-stream-bench-") as temp_dir:
         root = Path(temp_dir)
@@ -80,7 +91,7 @@ def main() -> int:
                 encrypted,
                 recipient.public_key,
                 sender,
-                associated_data=b"benchmark=sirm-stream-v1",
+                associated_data=associated_data,
                 chunk_size=chunk_size,
             )
             encryption_times.append(time.perf_counter() - start)
@@ -92,7 +103,7 @@ def main() -> int:
                 restored,
                 recipient,
                 sender.public_key,
-                associated_data=b"benchmark=sirm-stream-v1",
+                associated_data=associated_data,
             )
             decryption_times.append(time.perf_counter() - start)
 
@@ -104,6 +115,40 @@ def main() -> int:
         mib = size_bytes / (1024 * 1024)
         enc_median = statistics.median(encryption_times)
         dec_median = statistics.median(decryption_times)
+        report = {
+            "schema_version": 1,
+            "measured_at_utc": datetime.now(timezone.utc).isoformat(),
+            "environment": {
+                "platform": platform.platform(),
+                "system": platform.system(),
+                "machine": platform.machine(),
+                "processor": platform.processor() or None,
+                "cpu_count": os.cpu_count(),
+                "python": platform.python_version(),
+                "cryptography": version("cryptography"),
+            },
+            "parameters": {
+                "plaintext_bytes": size_bytes,
+                "plaintext_mib": args.size_mib,
+                "chunk_bytes": chunk_size,
+                "chunk_kib": args.chunk_kib,
+                "repeats": args.repeats,
+                "associated_data_sha256": hashlib.sha256(associated_data).hexdigest(),
+            },
+            "result": {
+                "plaintext_sha256": expected_digest,
+                "encrypted_bytes": encrypted_bytes,
+                "key_setup_seconds": key_setup_seconds,
+                "encryption_seconds": encryption_times,
+                "decryption_seconds": decryption_times,
+                "encryption_median_seconds": enc_median,
+                "decryption_median_seconds": dec_median,
+                "encryption_median_mib_per_second": mib / enc_median,
+                "decryption_median_mib_per_second": mib / dec_median,
+                "digest_verification": "PASS",
+            },
+        }
+
         print(f"KEM/ML-DSA key setup:    {key_setup_seconds:.3f} s")
         print(f"Plaintext size:         {args.size_mib} MiB")
         print(f"Chunk size:             {args.chunk_kib} KiB")
@@ -112,6 +157,14 @@ def main() -> int:
         print(f"Decryption median:      {dec_median:.3f} s ({mib / dec_median:.2f} MiB/s)")
         print(f"Repeats:                {args.repeats}")
         print("Digest verification:    PASS")
+
+        if args.json_output is not None:
+            args.json_output.parent.mkdir(parents=True, exist_ok=True)
+            args.json_output.write_text(
+                json.dumps(report, indent=2, sort_keys=True) + "\n",
+                encoding="utf-8",
+            )
+            print(f"JSON report:            {args.json_output}")
     return 0
 
 

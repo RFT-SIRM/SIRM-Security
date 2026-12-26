@@ -21,3 +21,5 @@ venv/
 
 fuzz/corpus/
 fuzz/artifacts/
+
+benchmark-results/

@@ -10,6 +10,12 @@ The repository includes a reproducible end-to-end file benchmark. After installi
 
 The benchmark creates a deterministic source file outside the timed section, generates one recipient/signing key pair, then measures complete file encryption and decryption, including KEM encapsulation, ML-DSA signatures, hashing, AEAD, framing, filesystem I/O, fsync, and atomic publication. It verifies the decrypted SHA-256 digest on every repetition. The maximum accepted input is 32 GiB, matching the container format limit. Run it on the target hardware and storage system; do not compare measurements from materially different backends as if they were equivalent.
 
+## Automated benchmark workflow
+
+The GitHub Actions workflow `Stream performance benchmark` runs three chunk-size configurations (64, 256 and 1024 KiB) on the same runner class. It runs when benchmark implementation or its smoke tests change, and can be started manually with a selected plaintext size and repetition count. The default is 64 MiB and three repetitions. Each job preserves a JSON report and text log as a 30-day Actions artifact. The report records the runner OS/architecture, CPU count, Python and cryptography versions, exact parameters, per-run encryption/decryption times, medians, throughput and the verified plaintext SHA-256 digest.
+
+Hosted-runner measurements are useful for comparing these configurations within the same run. They are not a performance guarantee and must not be substituted for measurements on the deployment hardware, storage and cryptographic backend.
+
 ## Measurements
 
 1. ML-KEM-1024 encapsulation and decapsulation latency.
