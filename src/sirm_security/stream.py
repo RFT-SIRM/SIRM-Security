@@ -11,7 +11,9 @@ import hashlib
 import hmac
 import os
 import struct
+from collections.abc import Callable
 from dataclasses import dataclass
+from pathlib import Path
 from typing import BinaryIO
 
 from cryptography.exceptions import InvalidTag
@@ -502,3 +504,158 @@ def decrypt_stream(
             plaintext_bytes=total_bytes,
             plaintext_sha256=actual_digest.hex(),
         )
+
+
+def _prepare_file_paths(
+    source_path: str | os.PathLike[str],
+    destination_path: str | os.PathLike[str],
+    *,
+    overwrite: bool,
+) -> tuple[Path, Path]:
+    """Resolve file paths and reject same-file input/output aliases."""
+    if type(overwrite) is not bool:
+        raise TypeError("overwrite must be bool")
+    try:
+        source = Path(source_path).resolve(strict=True)
+        destination_input = Path(destination_path)
+        if not destination_input.name:
+            raise StreamError("destination_path must name a file")
+        parent = destination_input.parent.resolve(strict=True)
+    except (OSError, TypeError, ValueError) as exc:
+        raise StreamError("source or destination path is invalid") from exc
+    if not source.is_file():
+        raise StreamError("source_path must refer to a regular file")
+    if not parent.is_dir():
+        raise StreamError("destination parent must be an existing directory")
+    destination = parent / destination_input.name
+    if destination.is_dir():
+        raise StreamError("destination_path must name a file, not a directory")
+    try:
+        if os.path.samefile(source, destination):
+            raise StreamError("source and destination must not refer to the same file")
+    except FileNotFoundError:
+        pass
+    if not overwrite and os.path.lexists(destination):
+        raise FileExistsError(f"destination already exists: {destination}")
+    return source, destination
+
+
+def _atomic_file_transform(
+    source: Path,
+    destination: Path,
+    transform: Callable[[BinaryIO, BinaryIO], StreamSummary],
+    *,
+    overwrite: bool,
+) -> StreamSummary:
+    """Write to a same-directory 0600 temporary file and publish atomically."""
+    import tempfile
+    descriptor, temporary_name = tempfile.mkstemp(
+        prefix=f".{destination.name}.",
+        suffix=".partial",
+        dir=destination.parent,
+    )
+    temporary_path = temporary_name
+    try:
+        with os.fdopen(descriptor, "wb") as output:
+            with source.open("rb") as input_stream:
+                summary = transform(input_stream, output)
+            output.flush()
+            os.fsync(output.fileno())
+
+        if overwrite:
+            os.replace(temporary_path, destination)
+        else:
+            # A same-directory hard link provides an atomic no-clobber publish.
+            # If the destination already exists, os.link raises FileExistsError.
+            os.link(temporary_path, destination)
+            os.unlink(temporary_path)
+        return summary
+    finally:
+        try:
+            os.unlink(temporary_path)
+        except FileNotFoundError:
+            pass
+
+
+def encrypt_file(
+    source_path: str | os.PathLike[str],
+    destination_path: str | os.PathLike[str],
+    recipient_key: KEMPublicKey,
+    signing_key: SigningKey,
+    *,
+    associated_data: bytes = b"",
+    chunk_size: int = DEFAULT_CHUNK_SIZE,
+    overwrite: bool = False,
+) -> StreamSummary:
+    """Encrypt a file to a temporary sibling and atomically publish the container.
+
+    The destination is not created or replaced unless encryption and all writes
+    complete successfully. Existing destinations are preserved by default.
+    The source file must not be modified while it is being encrypted. The
+    destination filesystem must support same-directory hard links when
+    overwrite=False.
+    """
+    source, destination = _prepare_file_paths(
+        source_path,
+        destination_path,
+        overwrite=overwrite,
+    )
+    if source.stat().st_size > MAX_STREAM_BYTES:
+        raise StreamError("source file exceeds the 32-GiB per-key limit")
+
+    def transform(input_stream: BinaryIO, output_stream: BinaryIO) -> StreamSummary:
+        return encrypt_stream(
+            input_stream,
+            output_stream,
+            recipient_key,
+            signing_key,
+            associated_data=associated_data,
+            chunk_size=chunk_size,
+        )
+
+    return _atomic_file_transform(
+        source,
+        destination,
+        transform,
+        overwrite=overwrite,
+    )
+
+
+def decrypt_file(
+    source_path: str | os.PathLike[str],
+    destination_path: str | os.PathLike[str],
+    recipient_key: KEMPrivateKey,
+    verification_key: VerificationKey,
+    *,
+    associated_data: bytes = b"",
+    overwrite: bool = False,
+) -> StreamSummary:
+    """Verify and decrypt a container before atomically publishing plaintext.
+
+    The complete plaintext is written to a private temporary file in the
+    destination directory (mode 0600 on POSIX). The final path is published only
+    after all record tags, the final whole-stream digest, the sender signature,
+    and EOF verify. Existing destinations are preserved unless overwrite=True
+    is explicit. The destination filesystem must support same-directory hard
+    links when overwrite=False.
+    """
+    def transform(input_stream: BinaryIO, output_stream: BinaryIO) -> StreamSummary:
+        return decrypt_stream(
+            input_stream,
+            output_stream,
+            recipient_key,
+            verification_key,
+            associated_data=associated_data,
+        )
+
+    source, destination = _prepare_file_paths(
+        source_path,
+        destination_path,
+        overwrite=overwrite,
+    )
+    return _atomic_file_transform(
+        source,
+        destination,
+        transform,
+        overwrite=overwrite,
+    )

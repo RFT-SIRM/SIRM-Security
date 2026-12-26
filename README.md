@@ -121,7 +121,8 @@ The current container limit is 32 GiB per independently encapsulated stream. Dec
 
 For live media, the intended integration is SFrame (RFC 9605) and/or SRTP (RFC 7714), with a separately reviewed key-management layer. For group key evolution, use a conforming MLS implementation (RFC 9420). SIRM-Security does not yet implement WebRTC, SFrame, SRTP or MLS.
 
-See [Stream Container v1](docs/STREAM_CONTAINER_SPEC.md), [Streaming architecture](docs/STREAMING_ARCHITECTURE.md), [Real-time media profile](docs/REALTIME_MEDIA.md), and [Benchmarking plan](docs/STREAM_BENCHMARKING.md).
+See [Stream Container v1](docs/STREAM_CONTAINER_SPEC.md), [Streaming architecture](docs/STREAMING_ARCHITECTURE.md), [Real-time media profile](docs/REALTIME_MEDIA.md), and [Benchmarking plan](docs/STREAM_BENCHMARKING.md). The reproducible benchmark is available at `benchmarks/benchmark_stream.py`.
+
 ## Security boundaries
 
 SIRM-Security is a cryptographic library and application-envelope implementation. It is **not** a complete secure-channel protocol, TLS replacement, identity provider, certificate authority, HSM, key-management service, VPN or network gateway.
@@ -142,13 +143,14 @@ The threat model and mathematical specification explicitly preserve these limits
 
 ## Standards watch
 
-NIST's FIPS 203 publication has a planning note about an issue to be corrected in a future revision. FIPS 204 also has a planning note about minor issues for a future revision. SIRM-Security tracks the standards and errata rather than treating a published FIPS document as frozen forever.
+NIST's FIPS 203 publication has a planning note about an issue to be corrected in a future revision. FIPS 204 also has a planning note about minor issues for a future revision. NIST SP 800-38D is also under revision. SIRM-Security tracks the standards and errata rather than treating a published FIPS or mode-of-operation document as frozen forever.
 
 Standards:
 - [NIST FIPS 203 — ML-KEM](https://doi.org/10.6028/NIST.FIPS.203)
 - [NIST FIPS 204 — ML-DSA](https://doi.org/10.6028/NIST.FIPS.204)
 - [NIST SP 800-227 — Recommendations for Key-Encapsulation Mechanisms](https://doi.org/10.6028/NIST.SP.800-227)
 - [RFC 5869 — HKDF](https://www.rfc-editor.org/rfc/rfc5869)
+- [NIST SP 800-38D — GCM and GMAC](https://doi.org/10.6028/NIST.SP.800-38D) — the stream container uses the deterministic 96-bit IV construction in Section 8.2.1.
 
 ## Licensing
 

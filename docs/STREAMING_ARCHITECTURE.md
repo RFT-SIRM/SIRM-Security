@@ -41,7 +41,8 @@ The diagram is a product architecture, not a claim that all components have been
 - A signed initialization header, verified before decapsulation and record processing.
 - Strictly ordered, individually authenticated data records.
 - A signed final manifest containing whole-stream SHA-256, byte count, and record count.
-- Bounded memory: one configured chunk plus small framing data; supports blocking binary sources and destinations with short reads/partial writes.
+- Bounded memory: O(chunk_size); one plaintext chunk and its ciphertext may coexist, plus small framing data. Supports blocking binary sources/destinations with short reads and partial writes.
+- `encrypt_file()` and `decrypt_file()` write to a private temporary sibling and atomically publish only after success; existing files are preserved by default.
 - Mandatory terminal record and EOF check to detect truncation and appended data.
 
 The current hard limit is 32 GiB per container/key, with record sizes from 4 KiB to 1 MiB. Larger datasets are split into independent containers with separate KEM encapsulations and an externally signed catalog.
@@ -69,6 +70,12 @@ A PQ MLS ciphersuite draft published 23 December 2026 proposes ML-KEM/ML-DSA pro
 - The current stream container does not have forward secrecy. Do not describe periodic reuse of a long-lived ML-KEM public key as forward secrecy.
 - For group key evolution, use MLS epochs and its update/commit semantics; the application decides membership and authorization policy.
 - The KEM session header is signed. The final content manifest is separately signed. Neither makes a compromised endpoint trustworthy.
+
+## Safe file operations
+
+The public file helpers are the recommended application API for complete files. They reject source/destination aliases, use a private same-directory temporary file, flush and fsync the completed contents, and publish only after the full encryption or decryption operation succeeds. `decrypt_file()` therefore does not expose earlier plaintext chunks if the final signature, digest, or EOF check fails. By default, publication is no-clobber; `overwrite=True` is an explicit replacement decision. No-overwrite publication relies on same-directory hard-link support. On POSIX the temporary file is mode 0600; other platforms apply their native ACLs.
+
+The source file must remain unchanged while `encrypt_file()` reads it. The library does not create an immutable snapshot of the source.
 
 ## Performance engineering
 

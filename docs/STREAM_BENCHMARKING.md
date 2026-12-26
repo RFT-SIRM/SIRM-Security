@@ -2,6 +2,14 @@
 
 No throughput or latency claim is made until measurements have been collected on named hardware and software configurations.
 
+## Running the benchmark
+
+The repository includes a reproducible end-to-end file benchmark. After installing the package and its test dependencies, run:
+
+    python benchmarks/benchmark_stream.py --size-mib 1024 --chunk-kib 256 --repeats 3
+
+The benchmark creates a deterministic source file outside the timed section, generates one recipient/signing key pair, then measures complete file encryption and decryption, including KEM encapsulation, ML-DSA signatures, hashing, AEAD, framing, filesystem I/O, fsync, and atomic publication. It verifies the decrypted SHA-256 digest on every repetition. Run it on the target hardware and storage system; do not compare measurements from materially different backends as if they were equivalent.
+
 ## Measurements
 
 1. ML-KEM-1024 encapsulation and decapsulation latency.
@@ -27,3 +35,4 @@ Report hardware model, CPU, memory, OS/kernel, Python, cryptography and backend 
 ## Native implementation gate
 
 A Rust/C extension is justified only when repeatable profiles show that Python-side framing, copying or scheduling—not the cryptographic backend or storage/network I/O—is a material bottleneck. Any optimized implementation must preserve the byte format and pass the same known-answer, mutation, fuzz and interoperability suites as the reference implementation.
+The benchmark is intentionally not a CI performance gate: GitHub-hosted runners are shared and unsuitable for stable throughput claims. CI checks correctness, not a promised speed.

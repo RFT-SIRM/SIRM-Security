@@ -243,3 +243,246 @@ def test_stream_does_not_depend_on_signed_envelope_payload_limit() -> None:
     encrypted, _, _, summary = _round_trip(data, chunk_size=64 * 1024)
     assert summary.plaintext_bytes == len(data)
     assert len(encrypted) < len(data) + 32 * 1024
+
+
+def test_file_api_round_trip_and_private_atomic_output(tmp_path) -> None:
+    import os
+    import stat
+
+    from sirm_security import decrypt_file, encrypt_file
+
+    source = tmp_path / "camera.bin"
+    encrypted = tmp_path / "camera.sirm"
+    restored = tmp_path / "camera.restored"
+    payload = bytes(range(256)) * 257
+    source.write_bytes(payload)
+    recipient = KEMPrivateKey.generate()
+    sender = SigningKey.generate()
+    aad = b"camera=17;tenant=research"
+
+    encrypted_summary = encrypt_file(
+        source,
+        encrypted,
+        recipient.public_key,
+        sender,
+        associated_data=aad,
+        chunk_size=4096,
+    )
+    restored_summary = decrypt_file(
+        encrypted,
+        restored,
+        recipient,
+        sender.public_key,
+        associated_data=aad,
+    )
+
+    assert restored.read_bytes() == payload
+    assert encrypted_summary == restored_summary
+    assert source.read_bytes() == payload
+    if os.name == "posix":
+        assert stat.S_IMODE(restored.stat().st_mode) == 0o600
+        assert stat.S_IMODE(encrypted.stat().st_mode) == 0o600
+
+
+def test_decrypt_file_never_publishes_unverified_plaintext(tmp_path) -> None:
+    from sirm_security import decrypt_file
+
+    encrypted, recipient, sender, _ = _round_trip(b"quarantine me" * 1000, chunk_size=4096)
+    damaged = bytearray(encrypted)
+    damaged[-1] ^= 0x01
+    source = tmp_path / "damaged.sirm"
+    destination = tmp_path / "must-not-exist.bin"
+    source.write_bytes(damaged)
+
+    with pytest.raises(StreamAuthenticationError):
+        decrypt_file(source, destination, recipient, sender.public_key)
+
+    assert not destination.exists()
+    assert list(tmp_path.glob(".must-not-exist.bin.*.partial")) == []
+
+
+def test_file_api_preserves_existing_destination_by_default(tmp_path) -> None:
+    from sirm_security import encrypt_file
+
+    source = tmp_path / "source.bin"
+    destination = tmp_path / "existing.sirm"
+    source.write_bytes(b"new content")
+    destination.write_bytes(b"preserve this")
+    recipient = KEMPrivateKey.generate()
+    sender = SigningKey.generate()
+
+    with pytest.raises(FileExistsError):
+        encrypt_file(source, destination, recipient.public_key, sender)
+
+    assert destination.read_bytes() == b"preserve this"
+    assert list(tmp_path.glob(".existing.sirm.*.partial")) == []
+
+
+def test_file_api_requires_explicit_overwrite(tmp_path) -> None:
+    from sirm_security import decrypt_file, encrypt_file
+
+    source = tmp_path / "source.bin"
+    encrypted = tmp_path / "file.sirm"
+    restored = tmp_path / "restored.bin"
+    source.write_bytes(b"replacement" * 100)
+    recipient = KEMPrivateKey.generate()
+    sender = SigningKey.generate()
+
+    encrypt_file(source, encrypted, recipient.public_key, sender)
+    restored.write_bytes(b"old file")
+    with pytest.raises(FileExistsError):
+        decrypt_file(encrypted, restored, recipient, sender.public_key)
+    assert restored.read_bytes() == b"old file"
+
+    decrypt_file(
+        encrypted,
+        restored,
+        recipient,
+        sender.public_key,
+        overwrite=True,
+    )
+    assert restored.read_bytes() == source.read_bytes()
+
+
+def test_file_api_rejects_same_input_and_output_path(tmp_path) -> None:
+    from sirm_security import encrypt_file
+
+    path = tmp_path / "same.bin"
+    path.write_bytes(b"do not replace source")
+    recipient = KEMPrivateKey.generate()
+    sender = SigningKey.generate()
+
+    with pytest.raises(StreamError, match="same file"):
+        encrypt_file(path, path, recipient.public_key, sender)
+
+    assert path.read_bytes() == b"do not replace source"
+
+
+def test_stream_rejects_malformed_fixed_header_fields() -> None:
+    encrypted, recipient, sender, _ = _round_trip(b"header bounds", chunk_size=4096)
+    for offset, replacement in (
+        (8, b"\x02"),
+        (9, b"\x01"),
+        (10, b"\x00\x00\x00\x00"),
+    ):
+        tampered = bytearray(encrypted)
+        tampered[offset : offset + len(replacement)] = replacement
+        with pytest.raises(StreamFormatError):
+            decrypt_stream(
+                io.BytesIO(tampered),
+                io.BytesIO(),
+                recipient,
+                sender.public_key,
+            )
+
+
+def test_stream_rejects_data_records_with_oversized_length() -> None:
+    encrypted, recipient, sender, _ = _round_trip(b"record length", chunk_size=4096)
+    tampered = bytearray(encrypted)
+    offset = _FIXED_HEADER.size
+    signature_length = struct.unpack("!H", tampered[offset : offset + 2])[0]
+    offset += 2 + signature_length
+    tampered[offset + 9 : offset + 13] = (4097).to_bytes(4, "big")
+
+    with pytest.raises(StreamFormatError):
+        decrypt_stream(
+            io.BytesIO(tampered),
+            io.BytesIO(),
+            recipient,
+            sender.public_key,
+        )
+
+
+def test_stream_rejects_unknown_record_type_and_empty_signature_length() -> None:
+    encrypted, recipient, sender, _ = _round_trip(b"bad record type", chunk_size=4096)
+
+    unknown_type = bytearray(encrypted)
+    offset = _FIXED_HEADER.size
+    signature_length = struct.unpack("!H", unknown_type[offset : offset + 2])[0]
+    offset += 2 + signature_length
+    unknown_type[offset] = 2
+    with pytest.raises(StreamFormatError):
+        decrypt_stream(
+            io.BytesIO(unknown_type),
+            io.BytesIO(),
+            recipient,
+            sender.public_key,
+        )
+
+    empty_signature = bytearray(encrypted)
+    empty_signature[_FIXED_HEADER.size : _FIXED_HEADER.size + 2] = b"\x00\x00"
+    with pytest.raises(StreamFormatError):
+        decrypt_stream(
+            io.BytesIO(empty_signature),
+            io.BytesIO(),
+            recipient,
+            sender.public_key,
+        )
+
+
+def test_encrypt_file_rejects_oversize_before_creating_output(tmp_path, monkeypatch) -> None:
+    from sirm_security import encrypt_file
+    from sirm_security import stream as stream_module
+
+    source = tmp_path / "oversized.bin"
+    destination = tmp_path / "must-not-exist.sirm"
+    source.write_bytes(b"too large")
+    monkeypatch.setattr(stream_module, "MAX_STREAM_BYTES", 4)
+
+    with pytest.raises(StreamError, match="32-GiB"):
+        encrypt_file(
+            source,
+            destination,
+            KEMPrivateKey.generate().public_key,
+            SigningKey.generate(),
+        )
+
+    assert not destination.exists()
+    assert list(tmp_path.glob(".must-not-exist.sirm.*.partial")) == []
+
+
+def test_file_api_rejects_hard_link_aliases(tmp_path) -> None:
+    import os
+
+    from sirm_security import encrypt_file
+
+    source = tmp_path / "source.bin"
+    alias = tmp_path / "alias.bin"
+    source.write_bytes(b"same inode")
+    os.link(source, alias)
+
+    with pytest.raises(StreamError, match="same file"):
+        encrypt_file(
+            source,
+            alias,
+            KEMPrivateKey.generate().public_key,
+            SigningKey.generate(),
+        )
+
+
+def test_encrypt_file_failure_never_publishes_partial_output(tmp_path, monkeypatch) -> None:
+    from sirm_security import encrypt_file
+    from sirm_security import stream as stream_module
+
+    source = tmp_path / "source.bin"
+    destination = tmp_path / "existing.sirm"
+    source.write_bytes(b"new payload")
+    destination.write_bytes(b"preserve existing")
+
+    def fail_after_partial_write(source_stream, destination_stream, *args, **kwargs):
+        destination_stream.write(b"partial container")
+        raise OSError("simulated read failure")
+
+    monkeypatch.setattr(stream_module, "encrypt_stream", fail_after_partial_write)
+
+    with pytest.raises(OSError, match="simulated"):
+        encrypt_file(
+            source,
+            destination,
+            KEMPrivateKey.generate().public_key,
+            SigningKey.generate(),
+            overwrite=True,
+        )
+
+    assert destination.read_bytes() == b"preserve existing"
+    assert list(tmp_path.glob(".existing.sirm.*.partial")) == []

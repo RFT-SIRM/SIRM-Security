@@ -14,9 +14,13 @@ The current implementation is a release-candidate feature and requires independe
 - Record protection: AES-256-GCM with a full 128-bit tag.
 - Record and whole-stream digest: SHA-256.
 
-One fresh ML-KEM encapsulation and one fresh 32-byte HKDF salt create a key scoped to one container. The header contains a fresh 16-byte stream identifier and a fresh 4-byte nonce prefix. Record nonces are nonce_prefix concatenated with uint64_be(sequence_number). Data record sequence numbers begin at zero and increase by exactly one. The authenticated final record uses the next sequence number. No sequence number or key is reused within a container.
+One fresh ML-KEM encapsulation and one fresh 32-byte HKDF salt create a key scoped to one container. The header contains a fresh 16-byte stream identifier and a fresh 4-byte nonce prefix. The 96-bit AES-GCM nonce is the concatenation of that fixed 32-bit prefix and a monotonically increasing 64-bit big-endian invocation counter:
 
-The writer uses a 32-GiB maximum plaintext size per derived key, 4-KiB to 1-MiB records, and a maximum of 2^23 records. Applications needing larger objects must split them into independently encapsulated containers and sign an external catalog. These are implementation bounds, not a general AES-GCM security theorem or a substitute for cryptographic review.
+    nonce = nonce_prefix || uint64_be(sequence_number)
+
+This is the deterministic 96-bit IV construction described in NIST SP 800-38D, Section 8.2.1: the fixed field identifies the single key context, and the invocation field identifies each AEAD invocation. The data records begin at sequence zero; the authenticated final record uses the next sequence number. The implementation creates a new KEM-derived key for every container and never resumes a partially written container. A retry starts with a new encapsulation, salt, stream identifier and nonce prefix. No nonce is reused under a key.
+
+The writer uses a 32-GiB maximum plaintext size per derived key, 4-KiB to 1-MiB records, and a maximum of 2^23 data records. Therefore the maximum number of AES-GCM invocations for one container is 2^23 + 1, including the final manifest record. The per-record limit is far below the GCM per-invocation plaintext bound. These are implementation limits, not a universal security theorem or a substitute for cryptographic review. NIST SP 800-38D is under revision; the implementation must be reassessed when its successor is finalized.
 
 ## Header
 
@@ -71,11 +75,11 @@ The signed initialization header authenticates the intended stream and sender be
 
 ## Processing and failure behavior
 
-The implementation buffers at most one data chunk plus fixed-size header/trailer material. It handles short reads and partial writes on blocking binary streams. It does not read the entire input or output into memory.
+The implementation has O(chunk_size) memory use. During a record operation, a plaintext chunk and its ciphertext may coexist, in addition to fixed-size framing material. It handles short reads and partial writes on blocking binary streams and does not read the entire input or output into memory.
 
-Each plaintext record is emitted only after its AES-GCM tag verifies. However, a later truncation or an invalid final signature can still invalidate the complete stream after earlier records have been written. Decryption output must remain quarantined (for example, in a temporary file) until decrypt_stream() returns successfully. Only then should an application atomically publish or consume the completed object.
+Each plaintext record is emitted only after its AES-GCM tag verifies. However, a later truncation or an invalid final signature can still invalidate the complete stream after earlier records have been written. The recommended encrypt_file() and decrypt_file() helpers use a private temporary sibling, fsync the completed file, and atomically publish the destination only after success. By default they preserve existing destinations; the no-overwrite path uses a same-directory hard link and therefore requires that feature on the destination filesystem. Temporary files are mode 0600 on POSIX; native filesystem ACLs apply on other platforms. The lower-level decrypt_stream() API writes individually authenticated chunks directly to the provided output and must be used with a quarantined temporary destination until the function returns successfully.
 
-A public-key fingerprint is not an identity. The caller must authenticate and pin the recipient KEM key and sender verification key through a separate trusted mechanism. Anyone with the recipient public key can encrypt data, but only a holder of the trusted sender signing key can produce a stream accepted by the receiver.
+A public-key fingerprint is not an identity. The caller must authenticate and pin the recipient KEM key and sender verification key through a separate trusted mechanism. Anyone with the recipient public key can encrypt data, but only a holder of the trusted sender signing key can produce a stream accepted by the receiver. encrypt_file() and decrypt_file() reject source/destination aliases. The source file must remain unchanged while encrypt_file() is reading it.
 
 ## Security limitations
 
@@ -88,3 +92,8 @@ A public-key fingerprint is not an identity. The caller must authenticate and pi
 - No independent cryptographic audit, FIPS 140-3 validation, constant-time audit of the full application, or end-to-end formal proof is claimed.
 
 For real-time media, use a standardized media framing and transport profile such as SFrame (RFC 9605) and SRTP (RFC 7714), with a separately reviewed key-management integration. For group membership, epoch transitions, forward secrecy, and post-compromise security, use a conforming MLS implementation (RFC 9420). SIRM Stream Container must not be repurposed as a packet protocol.
+
+Normative references:
+- [NIST SP 800-38D, Sections 5.2, 8.2.1 and 8.3, and Appendix B](https://doi.org/10.6028/NIST.SP.800-38D) — GCM per-invocation bounds, deterministic IV construction, invocation limits and authentication assurance.
+- [NIST FIPS 203](https://doi.org/10.6028/NIST.FIPS.203) — ML-KEM-1024.
+- [NIST FIPS 204](https://doi.org/10.6028/NIST.FIPS.204) — ML-DSA-87.

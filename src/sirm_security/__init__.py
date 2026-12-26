@@ -41,7 +41,9 @@ from .stream import (
     StreamError,
     StreamFormatError,
     StreamSummary,
+    decrypt_file,
     decrypt_stream,
+    encrypt_file,
     encrypt_stream,
 )
 
@@ -71,8 +73,10 @@ __all__ = [
     "StreamFormatError",
     "StreamSummary",
     "VerificationKey",
+    "decrypt_file",
     "decrypt_stream",
     "derive_key",
+    "encrypt_file",
     "encrypt_stream",
     "open_and_verify",
     "sign_and_seal",

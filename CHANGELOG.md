@@ -7,6 +7,10 @@ All notable changes to SIRM-Security are recorded here.
 - Add SIRM Stream Container v1 for bounded-memory encryption and sender-authenticated archival of large ordered byte streams.
 - Add a signed initialization header, ML-KEM-1024/HKDF-SHA-256 key derivation, per-record AES-256-GCM protection, strict sequence validation and a signed final manifest.
 - Add stream round-trip, empty-stream, short-I/O, tampering, replay/order, truncation, trailing-data and large-payload tests.
+- Add atomic file helpers that quarantine plaintext until full-stream verification succeeds and preserve existing destinations by default.
+- Add Hypothesis property tests for arbitrary payload round trips and arbitrary single-bit corruption, plus release-metadata and README-link consistency tests.
+- Expand CI to test the installed wheel, audit third-party dependencies without attempting to look up the unpublished local package, and test Python 3.13 on macOS and Windows.
+- Pin checkout and Python setup actions to verified immutable commit SHAs; Dependabot continues to manage action updates.
 - Document the distinction between ordered archival streams and real-time media protocols, with SFrame, SRTP, MLS and hybrid TLS integration boundaries.
 - Define independent audit, fuzzing, interoperability, key-management and performance gates. The new container is not yet independently audited or approved for production use.
 ## 0.1.0rc1 — Release candidate
