@@ -52,6 +52,14 @@ jobs:
           python -m pip install -e ".[test]" build pip-audit
       - name: Lint
         run: ruff check src tests benchmarks fuzz
+      - name: Show Ruff's exact import fix for benchmark tests
+        if: failure()
+        run: |
+          cp tests/test_benchmark.py /tmp/test_benchmark.before.py
+          ruff check --fix tests/test_benchmark.py || true
+          diff -u /tmp/test_benchmark.before.py tests/test_benchmark.py || true
+          echo "=== Ruff-formatted test_benchmark.py ==="
+          cat tests/test_benchmark.py
       - name: Build source and wheel distributions
         run: python -m build
       - name: Audit third-party dependencies
